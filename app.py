@@ -98,6 +98,8 @@ st.markdown(
 
 st.sidebar.markdown("### Primeira Infância")
 st.sidebar.caption("Gestão editorial de conteúdos")
+if not email_dev and st.sidebar.button("Sair", key="sair_google"):
+    st.logout()
 st.sidebar.divider()
 
 st.title("Sistema de Gestão de Conteúdo")

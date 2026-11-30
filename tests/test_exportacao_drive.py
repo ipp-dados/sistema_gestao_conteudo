@@ -27,6 +27,7 @@ class TesteExportacaoDrive(TestCase):
             patch("repositorio_sheets.listar_conteudos", return_value=[APROVADO, RASCUNHO])
         )
         self.aplicar_patch(patch.object(st, "user", self.usuario))
+        self.secrets = self.aplicar_patch(patch.object(st, "secrets", {}))
         self.download = self.aplicar_patch(patch.object(st, "download_button", wraps=st.download_button))
         api = self.aplicar_patch(patch("conexao_drive.build"))
         self.criar = api.return_value.files.return_value.create
@@ -73,13 +74,44 @@ class TesteExportacaoDrive(TestCase):
     def teste_sem_aprovados(self):
         self.registros.return_value = [RASCUNHO]
         app = self.abrir_exportacao()
-        self.assertFalse(app.button)
+        self.assertFalse(any(botao.key == "enviar_csv_drive" for botao in app.button))
         self.criar.assert_not_called()
 
     def teste_sem_token_preserva_download(self):
         self.usuario.tokens = {}
         app = self.abrir_exportacao()
-        self.assertFalse(app.button)
+        self.assertFalse(any(botao.key == "enviar_csv_drive" for botao in app.button))
+        self.download.assert_called_once()
+        self.criar.assert_not_called()
+
+    def teste_sair_apos_falha_do_drive_permite_novo_login(self):
+        def encerrar_sessao():
+            self.usuario.is_logged_in = False
+
+        logout = self.aplicar_patch(patch.object(st, "logout", side_effect=encerrar_sessao))
+        login = self.aplicar_patch(patch.object(st, "login"))
+        self.executar.side_effect = HttpError(
+            SimpleNamespace(status=401, reason="Unauthorized"), b""
+        )
+        app = self.abrir_exportacao()
+        self.clicar_envio(app)
+        self.assertTrue(app.error)
+        self.assertTrue(app.get("download_button"))
+        app.sidebar.button(key="sair_google").click().run()
+        logout.assert_called_once_with()
+
+        nova_sessao = self.iniciar_app()
+        self.assertFalse(nova_sessao.sidebar.button)
+        nova_sessao.button[0].click().run()
+        login.assert_called_once_with("google")
+        self.criar.assert_called_once()
+
+    def teste_bypass_local_preserva_download_sem_botao_sair(self):
+        self.secrets["dev"] = {"bypass_login": True, "email": EMAIL_AUTORIZADO}
+        self.usuario.is_logged_in = False
+        app = self.abrir_exportacao()
+        self.assertFalse(app.sidebar.button)
+        self.assertFalse(any(botao.key == "enviar_csv_drive" for botao in app.button))
         self.download.assert_called_once()
         self.criar.assert_not_called()
 

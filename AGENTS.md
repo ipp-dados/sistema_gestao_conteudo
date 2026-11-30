@@ -55,6 +55,7 @@ The modules form a single path from the app to the datastore:
 - **Indicator CSVs** (`leitor_csv.py`): read-only, from the sibling repo `../analise_primeira_infancia/tabelas_finais/`. If that folder is missing, the list is empty. `app.py` also accepts a manually uploaded CSV, which is not stored (Cloud has no persistent disk).
 - **Navigation:** `app.py` is one script. A sidebar `st.radio` picks the page (Início, Conteúdos, Indicadores, Importação JSON, Revisões, Exportação CSV). Success messages survive `st.rerun()` through `st.session_state["mensagem_sucesso"]`.
 - `conexao_drive.py` usa o token do login para enviar o CSV de aprovados à raiz de Meu Drive. Com `bypass_login`, apenas o download fica disponível.
+- Em `app.py`, usuários autorizados com login Google podem usar **Sair** na barra lateral e depois **Entrar com Google** para renovar a sessão, inclusive após uma falha de autorização do Drive.
 - `app_visual_demo.py` is a near-copy of `app.py` without the auth gate. Changes to shared behavior may need to be made in both files.
 
 ## Branches
