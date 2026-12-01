@@ -11,4 +11,7 @@
 - [x] Preparar a configuração Google e a planilha de HML usadas no ensaio.
 - [x] Implantar `app.py` da branch pessoal `deploy/hml-google-drive` em um app de HML no Community Cloud.
 - [x] Confirmar OAuth real, envio do CSV e abertura do arquivo em janela anônima.
-- [ ] Confirmar comparação do CSV, destino na raiz, ausência de envio ao baixar, recuperação da sessão na janela normal, download em caso de falha, controle de acesso e bloqueio durante o envio. Completar as evidências de CA1 a CA6.
+- [x] Confirmar 11 testes aprovados e alinhamento das referências locais de `origin/feature/google-drive` e `upstream/deploy/hml-google-drive` em `c19bdc0`.
+- [x] Confirmar saída e novo login no navegador normal e verificar que o CSV baixado contém somente os aprovados 101 e 102.
+- [ ] Comparar o SHA-256 com a cópia baixada do Drive (CA1), confirmar que o clique no download não cria arquivo (CA2) e conferir o destino na raiz de Meu Drive (CA3).
+- [ ] Confirmar o download após falha de autorização (CA4), o bloqueio de conta fora da lista (CA5) e o bloqueio de um segundo envio durante resposta atrasada (CA6) na HML.

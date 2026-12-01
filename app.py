@@ -3,7 +3,14 @@ import pandas as pd
 import streamlit as st
 from googleapiclient.errors import HttpError
 
-from conexao_drive import TokenDriveIndisponivel, enviar_csv_drive
+from conexao_drive import (
+    PREFIXO_CSV_DRIVE,
+    ErroCSVDrive,
+    TokenDriveIndisponivel,
+    enviar_csv_drive,
+    ler_csv_drive,
+    listar_csvs_drive,
+)
 from leitor_csv import listar_csvs, ler_csv
 from importador_json import (
     importar_json,
@@ -69,6 +76,31 @@ if email_usuario not in USUARIOS_AUTORIZADOS:
         st.logout()
 
     st.stop()
+
+
+def _opcoes_csv_drive():
+    if email_dev or not st.user.tokens.get("access"):
+        return {}
+    try:
+        return listar_csvs_drive()
+    except ErroCSVDrive as erro:
+        st.warning(str(erro))
+        return {}
+
+
+def _mostrar_csv_drive(referencia):
+    if email_dev:
+        st.info("Entre com o Google para visualizar o CSV do Drive.")
+        return
+    try:
+        nome, dados = ler_csv_drive(referencia)
+    except ErroCSVDrive as erro:
+        st.warning(str(erro))
+        return
+    st.text(f"CSV do Drive: {nome}")
+    st.write(f"Total de registros: {len(dados)}")
+    st.dataframe(dados.head(10), width="stretch", hide_index=True)
+
 
 # Identidade visual do protótipo. Não altera a lógica de dados.
 st.markdown(
@@ -179,6 +211,7 @@ if pagina == "Início":
 
 elif pagina == "Conteúdos":
     st.subheader("Cadastro de conteúdos")
+    csvs_drive = _opcoes_csv_drive()
 
     # Upload fora do formulário para mostrar a prévia imediatamente.
     arquivo_csv_upload = st.file_uploader(
@@ -207,7 +240,9 @@ elif pagina == "Conteúdos":
         except (ValueError, UnicodeError, pd.errors.ParserError, OSError) as erro:
             st.error(f"Erro ao ler CSV: {erro}")
 
-    with st.form("cadastro", clear_on_submit=True):
+    versao_cadastro = st.session_state.get("versao_cadastro", 0)
+    chave_cadastro = f"cadastro_{email_usuario}_{versao_cadastro}"
+    with st.form(chave_cadastro):
         id_projeto = st.text_input(
             "ID do projeto",
             value="PRIMEIRA-INFANCIA",
@@ -235,6 +270,7 @@ elif pagina == "Conteúdos":
         opcoes_csv_cadastro = [""] + listar_csvs()
         if nome_csv_upload and nome_csv_upload not in opcoes_csv_cadastro:
             opcoes_csv_cadastro.append(nome_csv_upload)
+        opcoes_csv_cadastro.extend(csvs_drive)
 
         csv_associado = st.selectbox(
             "CSV associado (opcional)",
@@ -244,8 +280,9 @@ elif pagina == "Conteúdos":
                 if nome_csv_upload else 0
             ),
             format_func=lambda nome: (
-                "Nenhum CSV associado" if nome == "" else nome
+                "Nenhum CSV associado" if nome == "" else csvs_drive.get(nome, nome)
             ),
+            key=f"csv_{chave_cadastro}",
         )
 
         fonte_texto = st.text_area(
@@ -255,6 +292,13 @@ elif pagina == "Conteúdos":
         )
 
         salvar = st.form_submit_button("Salvar conteúdo")
+        previa_cadastro = bool(csvs_drive) and st.form_submit_button("Ver prévia do Drive")
+
+    if previa_cadastro:
+        if csv_associado in csvs_drive:
+            _mostrar_csv_drive(csv_associado)
+        else:
+            st.info("Selecione um CSV do Drive para ver a prévia.")
 
     if salvar:
         dados = {
@@ -283,7 +327,10 @@ elif pagina == "Conteúdos":
             )
         else:
             try:
+                if csv_associado in csvs_drive:
+                    ler_csv_drive(csv_associado)
                 cadastrar_conteudo(dados)
+                st.session_state["versao_cadastro"] = versao_cadastro + 1
 
                 st.session_state["mensagem_sucesso"] = (
                     "Conteúdo salvo no Google Sheets!"
@@ -379,6 +426,12 @@ elif pagina == "Conteúdos":
             st.session_state[chave_original]
         )
 
+        csv_atual = str(registro_original.get("csv_associado", "") or "")
+        if csv_atual.startswith(PREFIXO_CSV_DRIVE) and st.button(
+            "Visualizar CSV associado", key=f"consultar_csv_{email_usuario}_{chave_registro}"
+        ):
+            _mostrar_csv_drive(csv_atual)
+
         with st.form(f"edicao_{chave_registro}"):
             novo_titulo = st.text_input(
                 "Editar título",
@@ -415,11 +468,7 @@ elif pagina == "Conteúdos":
                 index=status_opcoes.index(status_atual),
             )
 
-            csv_atual = str(
-                registro_original.get("csv_associado", "") or ""
-            ).strip()
-
-            opcoes_csv = [""] + listar_csvs()
+            opcoes_csv = [""] + listar_csvs() + list(csvs_drive)
 
             if csv_atual and csv_atual not in opcoes_csv:
                 opcoes_csv.append(csv_atual)
@@ -429,8 +478,9 @@ elif pagina == "Conteúdos":
                 options=opcoes_csv,
                 index=opcoes_csv.index(csv_atual),
                 format_func=lambda nome: (
-                    "Nenhum CSV associado" if nome == "" else nome
+                    "Nenhum CSV associado" if nome == "" else csvs_drive.get(nome, nome)
                 ),
+                key=f"csv_edicao_{email_usuario}_{chave_registro}",
             )
 
             nova_fonte_texto = st.text_area(
@@ -447,6 +497,13 @@ elif pagina == "Conteúdos":
             atualizar = st.form_submit_button(
                 "Atualizar conteúdo"
             )
+            previa_edicao = bool(csvs_drive) and st.form_submit_button("Ver prévia do Drive")
+
+        if previa_edicao:
+            if novo_csv in csvs_drive:
+                _mostrar_csv_drive(novo_csv)
+            else:
+                st.info("Selecione um CSV do Drive para ver a prévia.")
 
         if atualizar:
             if (
@@ -476,11 +533,13 @@ elif pagina == "Conteúdos":
                     "descricao": nova_descricao.strip(),
                     "texto": novo_texto,
                     "status": novo_status,
-                    "csv_associado": novo_csv.strip(),
+                    "csv_associado": novo_csv,
                     "fonte_texto": nova_fonte_texto.strip(),
                 }
 
                 try:
+                    if novo_csv != csv_atual and novo_csv in csvs_drive:
+                        ler_csv_drive(novo_csv)
                     atualizar_conteudo(
                         dados_atualizados,
                         registro_original,
@@ -522,28 +581,23 @@ elif pagina == "Indicadores":
 
     try:
         arquivos = listar_csvs()
-
+        csvs_drive = _opcoes_csv_drive()
+        arquivos += list(csvs_drive)
         if arquivos:
             arquivo_selecionado = st.selectbox(
                 "Selecione um arquivo CSV:",
                 arquivos,
+                format_func=lambda nome: csvs_drive.get(nome, nome),
+                key=f"csv_indicadores_{email_usuario}",
             )
 
-            dados = ler_csv(arquivo_selecionado)
-
-            st.success(
-                f"Arquivo carregado: {arquivo_selecionado}"
-            )
-
-            st.write(
-                f"Total de registros: {len(dados)}"
-            )
-
-            st.dataframe(
-                dados,
-                width="stretch",
-                hide_index=True,
-            )
+            if arquivo_selecionado in csvs_drive:
+                _mostrar_csv_drive(arquivo_selecionado)
+            else:
+                dados = ler_csv(arquivo_selecionado)
+                st.success(f"Arquivo carregado: {arquivo_selecionado}")
+                st.write(f"Total de registros: {len(dados)}")
+                st.dataframe(dados, width="stretch", hide_index=True)
         else:
             st.info("Nenhum CSV encontrado.")
 

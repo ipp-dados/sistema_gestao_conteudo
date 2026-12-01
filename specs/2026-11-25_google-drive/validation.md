@@ -1,17 +1,23 @@
 # Validação da exportação CSV para o Google Drive
 
-**Situação** · HML implantada. Validação manual parcial concluída e nova autenticação pela interface pendente na HML.
+**Situação** · HML implantada. Saída e novo login confirmados no navegador normal. Validação manual parcial.
+
+Em 01/12/2026, os 11 testes passaram no commit `c19bdc0`, com Python 3.12.10, Streamlit 1.67.0 e leitura dos arquivos de Secrets desabilitada. As referências locais `origin/feature/google-drive` e `upstream/deploy/hml-google-drive` apontavam para o mesmo commit.
 
 Em 25/11/2026, `python -m unittest discover -s tests -v` executou seis testes com sucesso no Streamlit 1.58.0. A execução foi repetida após isolar a lista de acesso nos testes com endereços fictícios do domínio `example.com`. Os testes de interface usaram `AppTest`, registros sintéticos e cliente Drive simulado. Nenhum arquivo real foi criado e nenhuma planilha foi alterada.
 
 | Critério | Evidência local | Pendência no Community Cloud |
 |---|---|---|
-| CA1 | Bytes enviados iguais aos do download, com aprovados e sem rascunhos. | Comparar o CSV baixado com o arquivo criado usando dados de teste. |
+| CA1 | Bytes enviados iguais aos do download, com aprovados e sem rascunhos. | O download da HML contém somente os registros 101 e 102, ambos aprovados. O 103 está ausente. Falta comparar com uma cópia baixada do Drive. |
 | CA2 | Abrir a página, reexecutá-la e navegar com uma lista sem aprovados não chamou a criação. | Verificar pelo navegador que clicar no download não cria um arquivo. |
 | CA3 | A requisição omitiu a pasta pai e a interface exibiu o link retornado. Outro teste verificou o link alternativo quando a API devolve apenas o ID. | OAuth real, envio do CSV e abertura do arquivo confirmados em janela anônima, conforme relato do teste na HML. Falta confirmar o destino na raiz de Meu Drive. |
-| CA4 | Sessão sem token manteve o download. Falhas simuladas de permissão e timeout geraram mensagens sem expor o erro bruto. | Na janela normal, o aviso de autorização persistiu após a limpeza de cookies da HML. Falta confirmar a saída e o novo login pela interface após implantar a correção, além do download no cenário de falha. |
+| CA4 | Sessão sem token manteve o download. Falhas simuladas de permissão e timeout mantiveram o botão de download e geraram mensagens sem expor o erro bruto. | Saída e novo login validados no navegador normal em 01/12. Falta comprovar o download após falha de autorização na HML. |
 | CA5 | Uma conta fora da lista foi bloqueada antes da navegação, da leitura dos registros e do envio. | Confirmar o bloqueio com uma conta de teste fora da lista. |
-| CA6 | Dois cliques em envios sucessivos causaram duas chamadas de criação. O nome tem data e hora. Uma reexecução sem clique não causou outra chamada. | Verificar o botão desabilitado durante um envio com resposta atrasada. |
+| CA6 | Dois cliques em envios sucessivos causaram duas chamadas de criação. O teste verificou o formato do nome com data e hora. Uma reexecução sem clique não causou outra chamada. | Observar o botão desabilitado durante uma resposta atrasada e conferir que a tentativa durante a espera não gera outro arquivo. |
+
+## Comparação dos arquivos da HML
+
+Em 01/12/2026, foi localizado somente `conteudos_aprovados.csv` em Downloads. O arquivo tem 250 bytes e SHA-256 `8620099f0b14ce17f2a546710bb02944b0f80194588d17992641dce0b56ceb0c`. A segunda cópia, baixada do Drive, não foi localizada nessa pasta. A igualdade dos hashes permanece sem confirmação. A abertura do arquivo via link em janela anônima já havia sido confirmada no ensaio da HML.
 
 ## Revisão de código e segurança
 
@@ -35,4 +41,4 @@ Usar uma implantação de teste no Streamlit Community Cloud direcionada à bran
 
 ## Regressão da saída pela interface
 
-Em 30/11/2026, os 11 testes locais passaram com Streamlit 1.58.0, com os arquivos de Secrets desabilitados e o Drive simulado. Após uma resposta 401 simulada, o download continuou disponível, o botão **Sair** chamou `st.logout()` e a nova sessão simulada ofereceu o login Google, sem repetir o envio. No bypass local, o download continuou disponível e o botão **Sair** ficou oculto. Falta implantar a correção e repetir a saída, o login e o envio na janela normal da HML.
+Em 30/11/2026, os 11 testes locais passaram com Streamlit 1.58.0, com os arquivos de Secrets desabilitados e o Drive simulado. Após uma resposta 401 simulada, o download continuou disponível, o botão **Sair** chamou `st.logout()` e a nova sessão simulada ofereceu o login Google, sem repetir o envio. No bypass local, o download continuou disponível e o botão **Sair** ficou oculto. Em 01/12/2026, a saída e o novo login foram validados no navegador normal da HML, conforme relato do ensaio.

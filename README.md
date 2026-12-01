@@ -216,6 +216,10 @@ O usuário pode selecionar um arquivo ou manter o conteúdo sem associação. Na
 
 A associação é armazenada no campo `csv_associado` do Google Sheets.
 
+Com o login Google, os seletores também oferecem CSVs do Drive acessíveis ao aplicativo. No cadastro e na edição, selecione o arquivo e use **Ver prévia do Drive**. O vínculo é gravado somente ao salvar. Para consultar um vínculo existente, selecione o conteúdo e use **Visualizar CSV associado**. A página **Indicadores** também oferece uma prévia dos arquivos do Drive.
+
+Os CSVs do Drive são lidos em memória, com limite de 5 MiB, codificação UTF-8 com ou sem BOM e prévia de até 10 linhas. A planilha guarda apenas a referência `drive:<id>`. Renomear o arquivo no Drive preserva o vínculo. A disponibilidade depende das permissões da conta autenticada. Os arquivos locais e os nomes já cadastrados continuam disponíveis pelos fluxos existentes.
+
 A funcionalidade foi validada por meio do cadastro e da edição de conteúdos de teste, com confirmação da gravação dos nomes dos arquivos na planilha.
 
 Nesta versão, a associação corresponde à referência ao arquivo CSV. A integração com um catálogo institucional completo de indicadores ainda não foi implementada.
