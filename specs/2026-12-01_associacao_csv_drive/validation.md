@@ -1,18 +1,83 @@
 # Validação da associação de CSVs do Drive
 
-**Situação** — Entrega 1 verificada localmente. HML pendente. Entrega 2 ainda não iniciada.
+**Situação** — Entrega 1 verificada localmente. Na homologação manual, CA1 e CA3 foram aprovados em 07/12/2026 e CA2 em 08/12/2026. CA4 e CA5 seguem pendentes para a homologação presencial no IPP em 09/12/2026. Entrega 2 ainda não iniciada.
+
+## Testes automatizados
 
 Em 01/12/2026, a suíte completa de `unittest` executou **25 testes com sucesso**, incluindo 14 novos e 11 de regressão, em Python 3.12.10 e Streamlit 1.67.0. Foram usados `AppTest`, API simulada e persistência em CSV temporário. A leitura dos arquivos de Secrets foi desabilitada. A execução com avisos habilitados indicou uso existente de `use_container_width` e avisos de `ScriptRunContext` no modo de teste.
 
-| Critério | Evidência automatizada ou teste previsto | Evidência prevista em HML | Estado |
+- **IPP, 07/12/2026 (resultado reportado)** — 25 testes aprovados em 9,893 segundos no ambiente Conda `gestao_conteudo`, com Python 3.11.15 e Streamlit 1.66.0. Leitura de Secrets bloqueada.
+- **Computador pessoal, 08/12/2026 (execução verificada nesta sessão)** — No commit `a6b9d76`, 25 testes aprovados em 10,588 segundos no ambiente `.venv`, com Python 3.12.10 e Streamlit 1.67.0. `pip check` sem conflitos. Leitura de Secrets bloqueada, APIs simuladas e CSV temporário.
+
+## Homologação presencial de 07/12/2026
+
+Conforme o relato da sessão no IPP, a autenticação Google e a conexão com Google Sheets funcionaram. Após o ajuste da permissão de escrita da conta de serviço, foi cadastrado o conteúdo fictício 104, do projeto 1, com status Rascunho. O commit publicado, o runtime e as dependências efetivas da HML ainda precisam ser confirmados.
+
+| Critério | Evidência automatizada ou teste previsto | Evidência reportada e pendências em HML | Estado |
 |---|---|---|---|
-| CA1 | Duas páginas simuladas retornaram dois CSVs homônimos com IDs distintos e excluíram a lixeira e um arquivo de imagem. Uma resposta vazia retornou zero opções. Sem token, a interface manteve a opção local e não chamou a listagem. | Localizar na lista um CSV anteriormente exportado pelo app. | Local aprovado |
-| CA2 | Prévia de cadastro e edição sem gravação, persistência de `drive:<id>` ao salvar e leitura pelo mesmo ID com metadados de arquivo renomeado. Sair da edição sem salvar preservou o vínculo anterior. | Associar no cadastro, reabrir o conteúdo após renomear no Drive e editar o vínculo. | Local aprovado |
-| CA3 | Consulta sob demanda e seleção em Indicadores acionaram a leitura pelo ID sem gravação. Indicadores também manteve a leitura local. | Abrir a referência salva na consulta e visualizar o mesmo arquivo em Indicadores. | Local aprovado |
-| CA4 | Token ausente, 401/403/404 e timeout tiveram mensagens sem o detalhe simulado. Arquivo inválido ou acima de 5 MiB foi rejeitado. A aplicação preservou vínculo indisponível e recusou substituição cujo arquivo falhou. | Abrir uma referência com acesso removido e salvar outro campo mantendo o vínculo. | Local aprovado |
-| CA5 | CSV local conservou as nove colunas e detectou conflito no vínculo. Importação e edição preservaram valores legados. A suíte de exportação passou e o CSV de aprovados incluiu a referência sem listar ou ler anexos. | Confirmar download e envio de aprovados com referências legadas e Drive. | Local aprovado |
+| CA1 | Duas páginas simuladas retornaram dois CSVs homônimos com IDs distintos e excluíram a lixeira e um arquivo de imagem. Uma resposta vazia retornou zero opções. Sem token, a interface manteve a opção local e não chamou a listagem. | A lista apresentou dois CSVs anteriormente exportados. | Local e HML manual aprovados |
+| CA2 | Prévia de cadastro e edição sem gravação, persistência de `drive:<id>` ao salvar e leitura pelo mesmo ID com metadados de arquivo renomeado. Sair da edição sem salvar preservou o vínculo anterior. | Em 07/12, seleção, leitura e prévia no cadastro, persistência de `drive:<id>` em `csv_associado`, recuperação automática do vínculo na edição e leitura após renomear o arquivo. Em 08/12, confirmação do nome original, da troca de vínculo na edição e das referências persistidas após a troca e a restauração da associação original. | Local e HML manual aprovados |
+| CA3 | Consulta sob demanda e seleção em Indicadores acionaram a leitura pelo ID sem gravação. Indicadores também manteve a leitura local. | Pesquisa pelo ID 104 aprovada. Os dois botões de visualização e prévia funcionaram e o CSV foi lido em Indicadores. | Local e HML manual aprovados |
+| CA4 | Token ausente, 401/403/404 e timeout tiveram mensagens sem o detalhe simulado. Arquivo inválido ou acima de 5 MiB foi rejeitado. A aplicação preservou vínculo indisponível e recusou substituição cujo arquivo falhou. | Indisponibilidade tratada após envio à lixeira, com recuperação da leitura após restauração. Falta testar a perda de acesso por permissão e confirmar que salvar outro campo preserva o vínculo indisponível. | Local aprovado. HML parcial |
+| CA5 | CSV local conservou as nove colunas e detectou conflito no vínculo. Importação e edição preservaram valores legados. A suíte de exportação passou e o CSV de aprovados incluiu a referência sem listar ou ler anexos. | Os registros anteriores e as nove colunas da planilha foram preservados. Falta confirmar download e envio de aprovados com referências legadas e do Drive. | Local aprovado. HML parcial |
 | CA6 | Simular seleção, cancelamento e retorno de ID inválido ou sem acesso pelo componente. | Selecionar no Picker um CSV ausente na listagem inicial e conferir a prévia. | Pendente |
 | CA7 | Simular respostas de duas sessões para o mesmo ID e ausência de cache entre contas. | Comprovar acesso negado, compartilhamento e leitura pela segunda conta, registrando se o Picker foi necessário. | Pendente |
 | CA8 | Agrupar registros com projetos distintos e um arquivo associado a mais de um projeto. | Filtrar dois projetos e conferir os arquivos listados. | Pendente |
 
 Registrar revisão testada, cenário e resultado para cada critério, sem incluir credenciais ou dados pessoais. Manter as evidências e pendências da exportação no [documento anterior](../2026-11-25_google-drive/validation.md).
+
+## Ocorrências da homologação presencial
+
+- Erro temporário 1ST do Streamlit.
+- Falha de carregamento do módulo JavaScript DataFrame, sem recorrência após a limpeza dos dados do site.
+- Acionamento equivocado do botão de prévia de outro formulário.
+
+Nenhum defeito no código Python foi comprovado nessas ocorrências.
+
+## Homologação de 08/12/2026
+
+Houve indisponibilidade temporária do Google Drive. O acesso foi restabelecido após o alinhamento da conta Google utilizada, sem alteração de código ou permissões.
+
+O conteúdo 104 foi recuperado corretamente. O nome original do CSV foi confirmado, sem extensão duplicada, e a visualização do arquivo associado exibiu dois registros.
+
+- A troca do CSV associado foi salva com sucesso. A coluna `csv_associado` no Google Sheets registrou `drive:1LIxWVimEs1PpgKKp_LfcaCoJO4-R-idd`.
+- A associação original foi restaurada. A mesma coluna voltou a registrar `drive:1Lso0l-zpt5NIDp1K91Zre8GzHBIPe-xV`.
+
+**CA2 aprovado na homologação manual.**
+
+## Inicialização da HML em 09/12/2026 UTC
+
+Os logs administrativos do Streamlit Community Cloud, consultados pela equipe, registram a inicialização de 09/12/2026 às 00h00 UTC (08/12/2026 às 21h00 em Brasília). O repositório é `sistema_gestao_conteudo`, a branch é `deploy/hml-google-drive` e o módulo principal é `app.py`. Os logs registram clonagem e sincronização com o GitHub, instalação via uv a partir de `requirements.txt` e inicialização bem-sucedida do servidor.
+
+A consulta anterior ao GitHub confirmou a ponta da branch de implantação em `a6b9d761ef3013f674ca3c5012473f5e7ea6c440`. Os logs não exibem o SHA efetivamente executado. As versões abaixo correspondem a essa inicialização. O runtime da sessão presencial de 07/12 continua sem confirmação.
+
+| Ambiente | Python | Streamlit | Evidência |
+|---|---|---|---|
+| IPP, 07/12 | 3.11.15 | 1.66.0 | Conda `gestao_conteudo`. 25 testes aprovados, conforme relato. |
+| Computador pessoal, 08/12 | 3.12.10 | 1.67.0 | `.venv`. 25 testes aprovados e `pip check` sem conflitos, conforme execução anterior. |
+| HML, inicialização de 09/12 UTC | 3.12.16 | 1.68.0 | Community Cloud. Servidor inicializado após instalação via uv. |
+
+### Dependências identificadas
+
+O inventário pessoal abaixo foi consultado nos metadados do `.venv` durante esta investigação. Para o IPP, a evidência disponível identifica Python e Streamlit. A lista da HML contém as versões identificadas nos logs.
+
+| Dependência direta | Computador pessoal | HML |
+|---|---|---|
+| streamlit | 1.67.0 | 1.68.0 |
+| pandas | 3.1.1 | 3.1.2 |
+| gspread | 6.2.1 | 6.2.1 |
+| google-auth | 2.63.1 | 2.63.4 |
+| google-auth-oauthlib | 1.5.0 | 1.5.0 |
+| google-auth-httplib2 | 0.4.4 | 0.4.4 |
+| requests | 2.34.2 | 2.34.2 |
+| authlib | 1.9.10 | 1.9.11 |
+| httpx | 0.29.0 | 0.29.0 |
+| google-api-python-client | 2.202.0 | 2.204.0 |
+
+Na HML também foram identificados `numpy==2.5.5`, `protobuf==7.36.2`, `altair==6.4.0`, `certifi==2026.11.20`, `pip==26.3` e `rich==15.0.0`. No `.venv`, NumPy, protobuf e certifi coincidem com essas versões. Altair está em 6.3.0, pip em 25.0.1 e Rich não apareceu entre as distribuições consultadas.
+
+### PyArrow e a ocorrência do DataFrame
+
+O Community Cloud sinalizou risco de segfault em `pyarrow==26.0.1`, referenciou `apache/arrow#50471` e substituiu automaticamente a versão por `pyarrow==24.0.0`. O `.venv` apresentou PyArrow 26.0.1. O ajuste do provedor demonstra que o ambiente efetivo pode divergir tanto entre instalações com o mesmo manifesto quanto da resolução inicial.
+
+O relatório original do Apache Arrow descreve uma falha nativa com PyArrow 25.0.0 na inicialização do alocador em condições específicas de execução com threads. Isso fornece uma hipótese de falha no servidor a investigar caso haja interrupção do processo durante a renderização de tabelas. A ocorrência de 07/12 foi registrada como falha de carregamento do módulo JavaScript DataFrame e não voltou após a limpeza dos dados do site. Sem a versão de PyArrow usada em 07/12, os registros do navegador e logs do servidor no mesmo horário, a relação permanece indeterminada. Em caso de recorrência, correlacionar a requisição do módulo e o horário com erros de rede no navegador e sinais de queda ou reinicialização do servidor. [Apache Arrow #50471](https://github.com/apache/arrow/issues/50471)
