@@ -1,25 +1,25 @@
 # Validação da associação de CSVs do Drive
 
-**Situação** — Entrega 1 verificada localmente. Na homologação manual, CA1 e CA3 foram aprovados em 07/12/2026 e CA2 em 08/12/2026. CA4 e CA5 seguem pendentes para a homologação presencial no IPP em 09/12/2026. Entrega 2 ainda não iniciada.
+**Situação em 09/12/2026** — Entrega 1 verificada localmente. Na homologação manual, CA1 e CA3 foram aprovados em 07/12/2026 e CA2 em 08/12/2026. CA4 e CA5 têm evidência parcial em HML e ficam para retomada em 10/12/2026. Entrega 2 ainda não iniciada.
 
 ## Testes automatizados
 
 Em 01/12/2026, a suíte completa de `unittest` executou **25 testes com sucesso**, incluindo 14 novos e 11 de regressão, em Python 3.12.10 e Streamlit 1.67.0. Foram usados `AppTest`, API simulada e persistência em CSV temporário. A leitura dos arquivos de Secrets foi desabilitada. A execução com avisos habilitados indicou uso existente de `use_container_width` e avisos de `ScriptRunContext` no modo de teste.
 
-- **IPP, 07/12/2026 (resultado reportado)** — 25 testes aprovados em 9,893 segundos no ambiente Conda `gestao_conteudo`, com Python 3.11.15 e Streamlit 1.66.0. Leitura de Secrets bloqueada.
+- **IPP, 07/12/2026 (resultado reportado)** — 25 testes aprovados em 9,893 segundos no ambiente Conda `gestao_conteudo`, com Python 3.11.15 e Streamlit 1.66.0. Leitura de Secrets bloqueada. O registro local identifica a execução via `conda run` na revisão `a6b9d76`, a recorrência dos avisos de `use_container_width` e `ScriptRunContext`, a importação bem-sucedida das dez dependências declaradas e o resultado de `pip check` sem conflitos.
 - **Computador pessoal, 08/12/2026 (execução verificada nesta sessão)** — No commit `a6b9d76`, 25 testes aprovados em 10,588 segundos no ambiente `.venv`, com Python 3.12.10 e Streamlit 1.67.0. `pip check` sem conflitos. Leitura de Secrets bloqueada, APIs simuladas e CSV temporário.
 
 ## Homologação presencial de 07/12/2026
 
-Conforme o relato da sessão no IPP, a autenticação Google e a conexão com Google Sheets funcionaram. Após o ajuste da permissão de escrita da conta de serviço, foi cadastrado o conteúdo fictício 104, do projeto 1, com status Rascunho. O commit publicado, o runtime e as dependências efetivas da HML ainda precisam ser confirmados.
+Conforme o relato da sessão no IPP, a autenticação Google e a conexão com Google Sheets funcionaram. A conta de serviço começou com permissão de Leitor. Após receber permissão de gravação, foi cadastrado o conteúdo fictício 104, do projeto 1, com status Rascunho. O SHA executado e o runtime da sessão de 07/12 ainda precisam ser confirmados. O inventário abaixo se refere à inicialização de 09/12 UTC.
 
 | Critério | Evidência automatizada ou teste previsto | Evidência reportada e pendências em HML | Estado |
 |---|---|---|---|
 | CA1 | Duas páginas simuladas retornaram dois CSVs homônimos com IDs distintos e excluíram a lixeira e um arquivo de imagem. Uma resposta vazia retornou zero opções. Sem token, a interface manteve a opção local e não chamou a listagem. | A lista apresentou dois CSVs anteriormente exportados. | Local e HML manual aprovados |
 | CA2 | Prévia de cadastro e edição sem gravação, persistência de `drive:<id>` ao salvar e leitura pelo mesmo ID com metadados de arquivo renomeado. Sair da edição sem salvar preservou o vínculo anterior. | Em 07/12, seleção, leitura e prévia no cadastro, persistência de `drive:<id>` em `csv_associado`, recuperação automática do vínculo na edição e leitura após renomear o arquivo. Em 08/12, confirmação do nome original, da troca de vínculo na edição e das referências persistidas após a troca e a restauração da associação original. | Local e HML manual aprovados |
 | CA3 | Consulta sob demanda e seleção em Indicadores acionaram a leitura pelo ID sem gravação. Indicadores também manteve a leitura local. | Pesquisa pelo ID 104 aprovada. Os dois botões de visualização e prévia funcionaram e o CSV foi lido em Indicadores. | Local e HML manual aprovados |
-| CA4 | Token ausente, 401/403/404 e timeout tiveram mensagens sem o detalhe simulado. Arquivo inválido ou acima de 5 MiB foi rejeitado. A aplicação preservou vínculo indisponível e recusou substituição cujo arquivo falhou. | Indisponibilidade tratada após envio à lixeira, com recuperação da leitura após restauração. Falta testar a perda de acesso por permissão e confirmar que salvar outro campo preserva o vínculo indisponível. | Local aprovado. HML parcial |
-| CA5 | CSV local conservou as nove colunas e detectou conflito no vínculo. Importação e edição preservaram valores legados. A suíte de exportação passou e o CSV de aprovados incluiu a referência sem listar ou ler anexos. | Os registros anteriores e as nove colunas da planilha foram preservados. Falta confirmar download e envio de aprovados com referências legadas e do Drive. | Local aprovado. HML parcial |
+| CA4 | Token ausente, 401/403/404 e timeout tiveram mensagens sem o detalhe simulado. Arquivo inválido ou acima de 5 MiB foi rejeitado. A aplicação preservou vínculo indisponível e recusou substituição cujo arquivo falhou. | Após mover o arquivo para a lixeira, a interface mostrou “O arquivo não é um CSV disponível no Drive.” Após restaurá-lo, a leitura voltou a exibir os dois registros esperados. Falta testar a perda de acesso por permissão e confirmar que salvar outro campo preserva o vínculo indisponível. | Local aprovado. HML parcial |
+| CA5 | CSV local conservou as nove colunas e detectou conflito no vínculo. Importação e edição preservaram valores legados. A suíte de exportação passou e o CSV de aprovados incluiu a referência sem listar ou ler anexos. | Os registros anteriores e as nove colunas da planilha foram preservados. A listagem dos CSVs anteriormente exportados confirmou a disponibilidade desses arquivos. Falta confirmar download e envio de aprovados com referências legadas e do Drive. | Local aprovado. HML parcial |
 | CA6 | Simular seleção, cancelamento e retorno de ID inválido ou sem acesso pelo componente. | Selecionar no Picker um CSV ausente na listagem inicial e conferir a prévia. | Pendente |
 | CA7 | Simular respostas de duas sessões para o mesmo ID e ausência de cache entre contas. | Comprovar acesso negado, compartilhamento e leitura pela segunda conta, registrando se o Picker foi necessário. | Pendente |
 | CA8 | Agrupar registros com projetos distintos e um arquivo associado a mais de um projeto. | Filtrar dois projetos e conferir os arquivos listados. | Pendente |
@@ -29,8 +29,8 @@ Registrar revisão testada, cenário e resultado para cada critério, sem inclui
 ## Ocorrências da homologação presencial
 
 - Erro temporário 1ST do Streamlit.
-- Falha de carregamento do módulo JavaScript DataFrame, sem recorrência após a limpeza dos dados do site.
-- Acionamento equivocado do botão de prévia de outro formulário.
+- Falha de carregamento do módulo JavaScript DataFrame no navegador normal, sem recorrência após a limpeza dos dados do site.
+- Acionamento equivocado do botão de prévia de outro formulário, esclarecido durante os testes.
 
 Nenhum defeito no código Python foi comprovado nessas ocorrências.
 
@@ -44,6 +44,10 @@ O conteúdo 104 foi recuperado corretamente. O nome original do CSV foi confirma
 - A associação original foi restaurada. A mesma coluna voltou a registrar `drive:1Lso0l-zpt5NIDp1K91Zre8GzHBIPe-xV`.
 
 **CA2 aprovado na homologação manual.**
+
+## Consolidação de 09/12/2026
+
+O registro desta data reúne as evidências anteriores do ambiente Conda no IPP, da homologação no navegador e da inicialização da HML descrita abaixo. Os resultados locais e manuais foram reaproveitados. A evidência disponível mantém CA4 e CA5 parcialmente homologados. Os cenários ainda abertos e a confirmação do SHA da HML estão na [lista de retomada de 10/12](tasks.md#retomada-em-10122026).
 
 ## Inicialização da HML em 09/12/2026 UTC
 

@@ -10,10 +10,14 @@
 - [x] Tratar indisponibilidade e preservar vínculos, modo local e exportação.
 - [x] Executar a suíte completa e registrar os resultados locais.
 - [x] Homologar CA1 e CA3 com dados fictícios e registrar as evidências reportadas da sessão presencial de 07/12/2026 em [validation.md](validation.md).
-- [ ] Confirmar o commit efetivamente publicado na HML e as versões do runtime e das dependências.
 - [x] Concluir CA2 em HML em 08/12/2026. Confirmar o nome original do CSV e o salvamento da troca de vínculo na edição, com conferência das referências na planilha após a troca e a restauração da associação original.
-- [ ] Concluir CA4 na homologação presencial no IPP em 09/12/2026. Testar a perda de acesso por permissão e confirmar que salvar outro campo preserva o vínculo indisponível.
-- [ ] Concluir CA5 na homologação presencial no IPP em 09/12/2026. Confirmar download e envio de aprovados com referências legadas e do Drive.
+- [x] Consolidar em 09/12/2026 as evidências existentes de testes locais, homologação e inicialização da HML em [validation.md](validation.md).
+
+### Retomada em 10/12/2026
+
+- [ ] **CA4** — Confirmar em HML o comportamento após perda de acesso por permissão e verificar na planilha se a referência `drive:<id>` permanece ao salvar outro campo do conteúdo.
+- [ ] **CA5** — Conferir em HML o download e o envio ao Drive do CSV de aprovados com referências legadas e do Drive, incluindo os valores exportados em `csv_associado`.
+- [ ] **Ambiente HML** — Confirmar o SHA efetivamente executado e, se houver registro histórico, o runtime da homologação de 07/12. As versões identificadas nos logs correspondem à inicialização de 09/12 UTC.
 
 ## Entrega 2
 
@@ -33,7 +37,6 @@
 ## Verificação do ambiente da HML
 
 - [x] Registrar as coordenadas da implantação, o Python, o Streamlit, as dependências identificadas e o ajuste automático de PyArrow da inicialização de 09/12/2026 UTC em [validation.md](validation.md).
-- [ ] Confirmar o SHA efetivamente executado na HML e, se houver registro histórico, o runtime da homologação de 07/12. A confirmação do ambiente atual refere-se à inicialização registrada e às versões identificadas nos logs.
 
 ## Proposta de implementação da padronização
 
