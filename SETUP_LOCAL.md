@@ -10,7 +10,7 @@ O sistema usa o Google em três partes independentes. Cada uma tem uma credencia
 |---|---|---|---|---|
 | **Login** (`st.login`) | Tela "Entrar com Google" e controle de usuários autorizados | Cliente OAuth do tipo **Aplicativo da Web** | `[auth.google]` no `secrets.toml` | Não: pode ser ignorado com `[dev] bypass_login` |
 | **Planilha** (Google Sheets) | Leitura e gravação dos conteúdos | Cliente OAuth do tipo **App para computador** (`credentials.json`) **ou** uma **conta de serviço** (`[gcp_service_account]`) | Raiz do projeto ou `secrets.toml` | Não: pode ser substituída por um CSV local |
-| **Google Drive** | Integração em desenvolvimento | Usa o token do login (escopo `drive.file`) | `[auth]` + `[auth.google]` | Não |
+| **Google Drive** | Envio do CSV de aprovados para Meu Drive | Usa o token do login (escopo `drive.file`) | `[auth]` + `[auth.google]` | Não |
 
 Para testar só a interface, não é preciso configurar nada no Google (veja o [Caminho rápido](#caminho-rápido-sem-google)).
 
@@ -97,7 +97,9 @@ Faça esta etapa uma vez por projeto. Se outra pessoa da equipe já tiver um pro
 Em **APIs e serviços → Biblioteca**, pesquise e ative:
 
 - **Google Sheets API**: necessária para acessar a planilha.
-- **Google Drive API**: necessária apenas para a integração com o Drive, ainda em desenvolvimento.
+- **Google Drive API**: necessária para enviar o CSV para Meu Drive.
+
+Se a autorização do Drive expirar ou for recusada como inválida, use **Entrar novamente com o Google** na barra lateral. O CSV de aprovados continua disponível para download durante a falha. Após entrar novamente, clique em **Enviar ao Google Drive** para iniciar um novo envio.
 
 ### 3.3. Configurar a tela de consentimento
 
@@ -118,7 +120,7 @@ Este cliente permite que o Python acesse a planilha **com a sua própria conta G
 3. Clique em **Fazer download do JSON**.
 4. Salve o arquivo na **raiz do projeto** com o nome `credentials.json`. O conteúdo deve começar com a chave `"installed"`, como em `credentials.json.example`.
 5. No `secrets.toml`, **não** deixe a seção `[gcp_service_account]` com valores fictícios. Se ela existir, o sistema tentará usá-la em vez do `credentials.json`.
-6. Remova `armazenamento = "csv"` da seção `[dev]`, se estiver presente.
+6. Remova `armazenamento = "csv"` da seção `[dev]`, se estiver presente, e preencha `spreadsheet_id` na seção `[sheets]` com o ID da planilha do ambiente.
 7. Teste a conexão fora do Streamlit:
 
    ```bash
@@ -182,7 +184,7 @@ python -c "import json,sys; c=json.load(open(sys.argv[1]))['web']; print('client
 
 ## 4. Planilha
 
-O sistema acessa a planilha definida em `SPREADSHEET_ID` (`conexao_sheets.py`), na aba **`CONTEUDOS`**. Quem acessa (a sua conta, no caso do `credentials.json`, ou a conta de serviço) precisa ter permissão de **Editor**. Se você não tiver acesso, peça o compartilhamento à responsável pela planilha.
+O sistema acessa a aba **`CONTEUDOS`** da planilha definida em `[sheets].spreadsheet_id` nos Secrets. Use o trecho entre `/d/` e `/edit` na URL da planilha. A conta usada na conexão precisa de permissão de leitor para consultar e exportar ou de editor para gravar.
 
 Ao criar uma planilha nova para testes, a aba `CONTEUDOS` precisa ter, na linha 1, exatamente estas colunas, nesta ordem (A a I):
 

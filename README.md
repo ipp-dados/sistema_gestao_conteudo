@@ -216,6 +216,12 @@ O usuário pode selecionar um arquivo ou manter o conteúdo sem associação. Na
 
 A associação é armazenada no campo `csv_associado` do Google Sheets.
 
+Com o login Google, os seletores também oferecem CSVs do Drive acessíveis ao aplicativo. No cadastro e na edição, selecione o arquivo e use **Ver prévia do Drive**. O vínculo é gravado somente ao salvar. Para consultar um vínculo existente, selecione o conteúdo e use **Visualizar CSV associado**. A página **Indicadores** também oferece uma prévia dos arquivos do Drive.
+
+Em **Indicadores**, o filtro opcional de projeto mostra os CSVs disponíveis associados aos conteúdos daquele projeto. Um arquivo associado a mais de um projeto aparece em cada um deles.
+
+Os CSVs do Drive são lidos em memória, com limite de 5 MiB, codificação UTF-8 com ou sem BOM e prévia de até 10 linhas. A planilha guarda apenas a referência `drive:<id>`. Renomear o arquivo no Drive preserva o vínculo. A disponibilidade depende das permissões da conta autenticada. Os arquivos locais e os nomes já cadastrados continuam disponíveis pelos fluxos existentes.
+
 A funcionalidade foi validada por meio do cadastro e da edição de conteúdos de teste, com confirmação da gravação dos nomes dos arquivos na planilha.
 
 Nesta versão, a associação corresponde à referência ao arquivo CSV. A integração com um catálogo institucional completo de indicadores ainda não foi implementada.
@@ -402,7 +408,7 @@ O passo a passo completo, incluindo a criação do projeto no Google Cloud e a o
 
 No Streamlit Community Cloud, a configuração é feita na área **Secrets** da aplicação, com a conta de serviço e o cliente **Aplicativo da Web**. A seção `[dev]` nunca deve ser usada no Cloud, porque desativa o login.
 
-A integração com o Google Drive está em desenvolvimento e usa o token do login (escopo `drive.file`).
+Na página **Exportação CSV**, usuários autenticados podem enviar o CSV de conteúdos aprovados para a raiz de **Meu Drive**. Cada envio cria um arquivo com data e hora no nome e exibe um link para abri-lo. O download continua disponível. A integração usa o token do login com o escopo `drive.file`.
 
 Os arquivos reais de configuração, credenciais e tokens não devem ser versionados. O `.gitignore` impede sua inclusão acidental no repositório. Somente os modelos com valores fictícios (`*.example`) são compartilhados pelo GitHub.
 
