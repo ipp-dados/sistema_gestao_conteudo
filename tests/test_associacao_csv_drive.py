@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 
 import pandas as pd
 from googleapiclient.errors import HttpError
+from google.auth.exceptions import RefreshError
 from streamlit.testing.v1 import AppTest
 
 import conexao_drive
@@ -70,6 +71,7 @@ class TesteClienteCSVDrive(TestCase):
     def test_falhas_de_api_nao_expoem_detalhes(self):
         falhas = [
             (conexao_drive.TokenDriveIndisponivel("segredo"), "novamente"),
+            (RefreshError("segredo"), "novamente"),
             (HttpError(SimpleNamespace(status=401, reason="segredo"), b"segredo"), "novamente"),
             (HttpError(SimpleNamespace(status=403, reason="segredo"), b"segredo"), "indisponível"),
             (HttpError(SimpleNamespace(status=404, reason="segredo"), b"segredo"), "indisponível"),

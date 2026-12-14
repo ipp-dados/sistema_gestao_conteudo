@@ -99,6 +99,8 @@ Em **APIs e serviços → Biblioteca**, pesquise e ative:
 - **Google Sheets API**: necessária para acessar a planilha.
 - **Google Drive API**: necessária para enviar o CSV para Meu Drive.
 
+Se a autorização do Drive expirar ou for recusada como inválida, use **Entrar novamente com o Google** na barra lateral. O CSV de aprovados continua disponível para download durante a falha. Após entrar novamente, clique em **Enviar ao Google Drive** para iniciar um novo envio.
+
 ### 3.3. Configurar a tela de consentimento
 
 1. Abra **Google Auth Platform** (ou **APIs e serviços → Tela de consentimento OAuth**) e clique em **Começar**.

@@ -49,6 +49,18 @@ O conteúdo 104 foi recuperado corretamente. O nome original do CSV foi confirma
 
 O registro desta data reúne as evidências anteriores do ambiente Conda no IPP, da homologação no navegador e da inicialização da HML descrita abaixo. Os resultados locais e manuais foram reaproveitados. A evidência disponível mantém CA4 e CA5 parcialmente homologados. Os cenários ainda abertos e a confirmação do SHA da HML estão na [lista de retomada de 10/12](tasks.md#retomada-em-10122026).
 
+## Retomada de 14/12/2026
+
+### Correção da recuperação de autorização do Drive
+
+Em Conda, com transporte simulado, uma resposta HTTP 401 gerou `RefreshError` antes de chegar ao tratamento de `HttpError`. HTTP 503 também reproduziu o aviso genérico original. A causa da ocorrência real na HML ainda precisa de confirmação. A correção atende CA4 e CA5 e mantém os escopos e o fluxo de login existentes. O botão de reautenticação encerra a sessão atual e o envio continua dependendo de um clique explícito.
+
+Na revisão deste registro, os 25 testes passaram em 9,628 s no Conda `gestao_conteudo` (Python 3.11.15 e Streamlit 1.66.0), com APIs simuladas e Secrets bloqueados. A validação cobre `RefreshError` e HTTP 401 nas três operações, o botão de reautenticação, os limites HTTP 403 e 429, a preservação do download e a sanitização de mensagens e logs. A validação autenticada na HML permanece pendente.
+
+O patch temporário `5630c9d` está publicado na branch de implantação da HML. A configuração da conta temporária aguarda acesso administrativo aos Secrets da HML. O patch permanece publicado para os ensaios de CA4 e CA7. CA5 pode prosseguir com uma conta já autorizada no app e apta a enviar arquivos ao Drive.
+
+**Roteiro mínimo de CA5.** Reaproveitar a suíte local aprovada e a conferência das nove colunas na HML. Na página Exportação CSV, usar dados fictícios com dois conteúdos aprovados, um com referência legada e outro com `drive:<id>`. Baixar o CSV pelo app, enviá-lo ao Drive e baixar a cópia pelo link retornado. Conferir os valores de `csv_associado`, a presença apenas de aprovados e a igualdade das cópias. Registrar a revisão em execução, a data e o resultado. A execução manual permanece pendente.
+
 ## Inicialização da HML em 09/12/2026 UTC
 
 Os logs administrativos do Streamlit Community Cloud, consultados pela equipe, registram a inicialização de 09/12/2026 às 00h00 UTC (08/12/2026 às 21h00 em Brasília). O repositório é `sistema_gestao_conteudo`, a branch é `deploy/hml-google-drive` e o módulo principal é `app.py`. Os logs registram clonagem e sincronização com o GitHub, instalação via uv a partir de `requirements.txt` e inicialização bem-sucedida do servidor.

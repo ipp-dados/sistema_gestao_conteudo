@@ -5,6 +5,7 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 
 import streamlit as st
+from google.auth.exceptions import RefreshError
 from googleapiclient.errors import HttpError
 from streamlit.testing.v1 import AppTest
 
@@ -97,7 +98,7 @@ class TesteExportacaoDrive(TestCase):
         self.clicar_envio(app)
         self.assertTrue(app.error)
         self.assertTrue(app.get("download_button"))
-        app.sidebar.button(key="sair_google").click().run()
+        app.sidebar.button(key="reautenticar_google_drive").click().run()
         logout.assert_called_once_with()
 
         nova_sessao = self.iniciar_app()
@@ -119,15 +120,25 @@ class TesteExportacaoDrive(TestCase):
         respostas = [
             (HttpError(SimpleNamespace(status=403, reason="Forbidden"), b"token-ficticio"), "autorização"),
             (TimeoutError("token-ficticio"), "confirmar o envio"),
+            (RefreshError("token-ficticio"), "Entre novamente"),
+            (HttpError(SimpleNamespace(status=429, reason="limite"), b""), "limite"),
+            (HttpError(SimpleNamespace(status=403, reason="limite"),
+                       b'{"error":{"errors":[{"reason":"rateLimitExceeded"}]}}'), "limite"),
         ]
         for erro, mensagem in respostas:
             with self.subTest(tipo=type(erro).__name__):
                 self.executar.side_effect = erro
                 app = self.abrir_exportacao()
-                self.clicar_envio(app)
+                with self.assertLogs("conexao_drive", level="WARNING") as logs:
+                    self.clicar_envio(app)
+                self.assertNotIn("token-ficticio", "\n".join(logs.output))
                 self.assertIn(mensagem, app.error[0].value)
                 self.assertNotIn("token-ficticio", app.error[0].value)
                 self.assertTrue(app.get("download_button"))
+                self.assertEqual(
+                    any(botao.label == "Entrar novamente com o Google" for botao in app.sidebar.button),
+                    isinstance(erro, RefreshError),
+                )
 
     def teste_usuario_nao_autorizado(self):
         self.usuario.get.return_value = "fora-da-lista@example.com"
