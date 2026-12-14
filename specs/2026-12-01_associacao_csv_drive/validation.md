@@ -68,8 +68,9 @@ Após CA4 e CA7, remover `email_temporario` dos Secrets da HML, reverter `5630c9
 | Revisão | Destino e evidência |
 |---|---|
 | `cf10431cb12626d6d31a35e8df29c148669a5e8e` | Correção e testes na branch de trabalho em `origin`. |
-| `ba3335b9e75c179b27dab970fc5e90f0980392d0` | Correção publicada sobre `5630c9d` em `waleskamarques-eng/sistema_gestao_conteudo:deploy/hml-google-drive`, com entrada `app.py`. Ponta remota confirmada. SHA do runtime ainda sem evidência. |
+| `ba3335b9e75c179b27dab970fc5e90f0980392d0` | Correção publicada sobre `5630c9d` em `waleskamarques-eng/sistema_gestao_conteudo:deploy/hml-google-drive`, com entrada `app.py`. |
 | `b644c56` e `681a1c7` | Registros de homologação e da referência legada publicados na branch de trabalho em `origin`. |
+| `fbbe22a` e `4dd2038ac6bb67c3af7c8190a22b464fabcad6ad` | CA8 na branch de trabalho e na branch de implantação, respectivamente. Ponta remota da HML confirmada em `4dd2038`, sobre a correção do Drive e o patch temporário. SHA do runtime ainda sem evidência. |
 
 ### CA5 em 14/12/2026
 
@@ -83,6 +84,7 @@ Após CA4 e CA7, remover `email_temporario` dos Secrets da HML, reverter `5630c9
 
 - **CA8.** Na revisão deste registro, dois testes de Indicadores passaram no Conda `gestao_conteudo` em 1,971 s, com APIs simuladas e leitura de Secrets bloqueada. O filtro opcional usa os registros já carregados, inclui um arquivo em cada projeto ao qual está associado e só oferece arquivos disponíveis à sessão. Um AppTest isolado também confirmou o filtro de CSVs locais na demo.
 - **CA4 e CA7.** A ativação pelo administrador continua sendo a menor mudança, usando a configuração já publicada. Com a segunda conta autorizada, abrir um registro fictício vinculado, observar a negativa e salvar outro campo para verificar a preservação da referência. O proprietário então compartilha o arquivo no Drive e a segunda conta repete a leitura. Registrar se o compartilhamento bastou ou se falta autorização por arquivo. Cenários reais ainda pendentes.
+- **Acesso a Secrets pelo GitHub.** O Community Cloud herda a permissão de escrita no repositório que hospeda o app. Vincular ao Streamlit a conta GitHub que tem escrita em `waleskamarques-eng/sistema_gestao_conteudo`, selecionar o workspace `waleskamarques-eng` e abrir **My apps → ⋮ → Settings → Secrets** no app da branch `deploy/hml-google-drive`. Se faltar escrita, o proprietário pode concedê-la nesse repositório ou aplicar a configuração temporária diretamente. Uma permissão recém-concedida pode levar até 15 minutos para propagar. A permissão da conta vinculada ao Streamlit ainda precisa ser conferida. [Permissões do workspace](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/explore-your-workspace) · [Configurações do app](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/app-settings)
 - **CA6.** O Picker continua previsto para CSVs fora da lista, mantendo `drive.file`. Um ID colado ou o compartilhamento no Drive pode servir para arquivos já autorizados ao app. O Picker cobre a seleção de novos arquivos, com custo de manutenção do componente web, token no navegador, chave restrita à origem e validação no servidor. A API Drive no plano Standard dispensa cobrança dentro das cotas. A configuração e o fluxo do token ainda precisam da revisão prevista no plano. Qualquer redução do CA6 exige aprovação no SDD. [Escopos](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) · [Picker web](https://developers.google.com/workspace/drive/picker/guides/web-picker) · [Cotas do Drive](https://developers.google.com/workspace/drive/api/guides/quotas)
 
 ## Inicialização da HML em 09/12/2026 UTC

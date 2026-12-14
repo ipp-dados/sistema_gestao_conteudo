@@ -22,7 +22,8 @@
 ## Entrega 2
 
 - [ ] **CA7, próxima ação** — Obter acesso administrativo aos Secrets da HML, ativar a segunda conta e testar um CSV fictício antes e depois do compartilhamento. Registrar se a segunda conta precisa de autorização adicional por arquivo. Reverter o acesso temporário após CA4 e CA7, conforme [validation.md](validation.md#acesso-temporário-e-revisão-implantada).
-- [ ] **CA6** — Decidir se selecionar arquivos fora da lista inicial é indispensável. O critério vigente exige Picker. Aprovar qualquer mudança de escopo no SDD e autorizar a implementação da Entrega 2.
+- [x] **CA6** — Registrar o plano técnico mínimo do Picker com `drive.file`.
+- [ ] **CA6** — Revisar a passagem do token ao componente, configurar o projeto Google Cloud da HML e implementar e homologar a seleção fora da lista inicial conforme o [plano](plan.md#entrega-2).
 - [x] **CA8** — Implementar filtro de CSVs por projeto em Indicadores e validar agrupamento localmente.
 - [ ] **CA8** — Homologar o filtro em HML com dois projetos e um CSV associado a ambos. Completar as evidências dos critérios aprovados e a revisão de segurança.
 

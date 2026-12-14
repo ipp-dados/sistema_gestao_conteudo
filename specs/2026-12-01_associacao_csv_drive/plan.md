@@ -12,10 +12,12 @@
 
 ## Entrega 2
 
-1. Validar em HML a configuração do Google Picker no mesmo projeto Google Cloud do app, incluindo a origem autorizada da implantação, o ID do projeto e a chave de API restrita à origem de HML. Aprovar a abordagem do componente Streamlit e a passagem do token ao Picker no navegador antes da implementação. Evitar persistência e registro do token. O servidor valida o ID selecionado com a sessão atual.
+1. Validar a configuração do Picker no projeto Google Cloud do cliente OAuth da HML. Manter `drive.file`. Usar o número do projeto como App ID e uma chave de navegador dedicada, restrita à Picker API e aos referenciadores da HML e de `https://docs.google.com/*`, exigido pelo iframe do Google. Usar a origem da página HML em `setOrigin`. A chamada à Drive API para consultar arquivos continua usando o cliente OAuth existente no servidor.
 2. Usar as permissões de leitura concedidas pelo proprietário no Google Drive. Testar duas contas autorizadas no aplicativo antes e depois do compartilhamento, usando o Picker na segunda conta quando a autorização por arquivo for necessária. Manter a conta de serviço do Sheets no papel atual.
 3. Agrupar e filtrar referências por `id_projeto` a partir dos registros existentes. Se o mesmo arquivo estiver associado a conteúdos de projetos diferentes, ele aparece em cada projeto correspondente.
 4. Automatizar cancelamento e retorno do Picker no limite do componente, validação do ID e agrupamento por projeto. Comprovar seleção real e compartilhamento em HML com duas contas e dados fictícios. Revisar permissões, credenciais e política de privacidade antes do PR.
+
+**Plano técnico mínimo de CA6.** Submeter à revisão de segurança um componente Streamlit de seleção única com a biblioteca oficial do Picker. Ao clicar para abrir, passar o token de acesso da sessão ao componente apenas em memória, com a conta já autenticada. Impedir registro, cache, armazenamento no navegador e transmissão por URL. Descartar o token no encerramento do seletor e manter o fluxo atual de reautenticação. O componente retorna somente o ID selecionado ou o cancelamento. O servidor resolve o ID com a conta atual e reaproveita a validação de acesso, tipo, tamanho e leitura. Cancelamento e falhas preservam o vínculo. O salvamento explícito continua sendo a única gravação. Homologar com um CSV fora da lista inicial e confirmar cancelamento e recusa de um ID inválido ou inacessível. [Integração web](https://developers.google.com/workspace/drive/picker/guides/web-picker) · [Métodos do Picker](https://developers.google.com/workspace/drive/picker/reference/picker.pickerbuilder)
 
 ## Fluxo SDD
 
