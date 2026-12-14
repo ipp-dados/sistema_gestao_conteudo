@@ -29,6 +29,10 @@ Em 14/12/2026, na revisão que acompanha este registro, **32 testes passaram** e
 3. Com login Google, criar dois projetos fictícios e cadastrar duas planilhas no primeiro e uma no segundo. Cadastrar um conteúdo manualmente, importar outro com confirmação, revisar, aprovar e exportar somente o contexto ativo. Comparar download e envio e verificar que trocas de contexto limpam edição e importação anteriores.
 4. Reservar o projeto Fundação João Pinheiro — Déficit Habitacional para criação pelo Léo durante o beta. A política definitiva de acesso entre projetos continua pendente antes da liberação.
 
+## Validação visual de 14/12/2026
+
+Conforme relato da equipe, Léo visualizou a demonstração local da nova interface multiprojeto no IPP, com dados fictícios isolados, e manifestou satisfação com a reorganização apresentada. O resultado é um retorno visual positivo sobre a interface. A homologação técnica em HML e o piloto completo de MP7 continuam pendentes.
+
 ## Evidência anterior reutilizável
 
 Na revisão `b939a2d` da associação Drive, o SDD registra 25 testes aprovados na correção de autorização, HML parcial em CA4 e CA5 e testes locais do CA8. A exportação em HML confirmou cópias idênticas, nove colunas, filtragem dos aprovados e preservação das referências legada e Drive. Esses resultados são a base de regressão.

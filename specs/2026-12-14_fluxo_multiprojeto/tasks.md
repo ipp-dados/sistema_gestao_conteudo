@@ -18,3 +18,10 @@
 - [ ] Validar em HML a troca de contexto em formulários e a importação por JSON, incluindo interrupção e retomada.
 - [ ] Reusar a integração Drive. Completar CA4, CA5 e CA7, integrar CA6 conforme escopo aprovado e revalidar CA8 com o catálogo persistido.
 - [ ] Executar os testes planejados, revisar segurança, atualizar a documentação de uso e conduzir a homologação e o piloto com Léo.
+
+## Continuidade em 15/12/2026 no IPP
+
+1. Retomar no ambiente Conda `gestao_conteudo` e sincronizar a branch desta especificação por fast-forward. Usar configuração local isolada caso seja necessário mostrar a interface novamente.
+2. Obter acesso administrativo ao app e aos logs da HML. Preparar uma cópia de testes no Sheets com permissão de edição para a conta de serviço e habilitar o modo multiprojeto somente na HML autorizada. Conferir a revisão executada.
+3. Seguir o [roteiro de homologação](validation.md#roteiro-de-homologação). Priorizar o ensaio no Sheets com retorno e reconciliação e a importação interrompida com retomada. Usar as evidências locais já aprovadas como base.
+4. Antes do beta, resolver a política entre projetos e confirmar o encaminhamento dos critérios Drive ainda pendentes. Reservar o cadastro do projeto piloto para Léo na interface.
