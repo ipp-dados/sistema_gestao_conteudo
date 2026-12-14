@@ -1,6 +1,6 @@
 # Validação da associação de CSVs do Drive
 
-**Situação em 14/12/2026.** CA1–CA3 aprovados. CA4 e CA5 aprovados localmente e parcialmente homologados. CA6–CA8 pendentes. A Entrega 2 tem preparação de acesso em HML, com implementação ainda pendente.
+**Situação em 14/12/2026.** CA1–CA3 aprovados. CA4 e CA5 aprovados localmente e parcialmente homologados. CA6 e CA7 pendentes. CA8 implementado e validado localmente, com homologação pendente.
 
 ## Testes automatizados
 
@@ -22,7 +22,7 @@ Conforme o relato da sessão no IPP, a autenticação Google e a conexão com Go
 | CA5 | CSV local conservou as nove colunas e detectou conflito no vínculo. Importação e edição preservaram valores legados. A exportação preservou a referência sem ler anexos e manteve o download após falha de autorização. | Download, envio e preservação das referências comprovados nos [ensaios de 14/12](#ca5-em-14122026). Falta confirmar o download após falha de autorização. | Local aprovado. HML parcial |
 | CA6 | Simular seleção, cancelamento e retorno de ID inválido ou sem acesso pelo componente. | Selecionar no Picker um CSV ausente na listagem inicial e conferir a prévia. | Pendente |
 | CA7 | Simular respostas de duas sessões para o mesmo ID e ausência de cache entre contas. | Comprovar acesso negado, compartilhamento e leitura pela segunda conta, registrando se o Picker foi necessário. | Pendente |
-| CA8 | Agrupar registros com projetos distintos e um arquivo associado a mais de um projeto. | Filtrar dois projetos e conferir os arquivos listados. | Pendente |
+| CA8 | AppTest aprovado com dois projetos que compartilham um CSV, referências exclusivas e um terceiro projeto com vínculo indisponível. | Filtrar os projetos em Indicadores e conferir que cada lista apresenta as associações acessíveis do projeto. | Local aprovado. HML pendente |
 
 Registrar revisão testada, cenário e resultado para cada critério, sem incluir credenciais ou dados pessoais. Manter as evidências e pendências da exportação no [documento anterior](../2026-11-25_google-drive/validation.md).
 
@@ -78,6 +78,12 @@ Após CA4 e CA7, remover `email_temporario` dos Secrets da HML, reverter `5630c9
 **Referência legada confirmada na HML em 14/12 (resultado reportado).** O download `conteudos_aprovados (6).csv` continha três registros aprovados e nove colunas. Em `csv_associado`, preservou `ca5_teste.csv` no 101, o valor vazio no 102 e `drive:1Lso0l-zpt5NIDp1K91Zre8GzHBIPe-xV` no 104.
 
 **Download após falha de autorização.** Aprovado nos testes automatizados com HTTP 401 e `RefreshError`. A confirmação manual na mesma sessão da HML, antes de reautenticar, permanece pendente.
+
+### Entrega 2 em 14/12/2026
+
+- **CA8.** Na revisão deste registro, dois testes de Indicadores passaram no Conda `gestao_conteudo` em 1,971 s, com APIs simuladas e leitura de Secrets bloqueada. O filtro opcional usa os registros já carregados, inclui um arquivo em cada projeto ao qual está associado e só oferece arquivos disponíveis à sessão. Um AppTest isolado também confirmou o filtro de CSVs locais na demo.
+- **CA4 e CA7.** A ativação pelo administrador continua sendo a menor mudança, usando a configuração já publicada. Com a segunda conta autorizada, abrir um registro fictício vinculado, observar a negativa e salvar outro campo para verificar a preservação da referência. O proprietário então compartilha o arquivo no Drive e a segunda conta repete a leitura. Registrar se o compartilhamento bastou ou se falta autorização por arquivo. Cenários reais ainda pendentes.
+- **CA6.** O Picker continua previsto para CSVs fora da lista, mantendo `drive.file`. Um ID colado ou o compartilhamento no Drive pode servir para arquivos já autorizados ao app. O Picker cobre a seleção de novos arquivos, com custo de manutenção do componente web, token no navegador, chave restrita à origem e validação no servidor. A API Drive no plano Standard dispensa cobrança dentro das cotas. A configuração e o fluxo do token ainda precisam da revisão prevista no plano. Qualquer redução do CA6 exige aprovação no SDD. [Escopos](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) · [Picker web](https://developers.google.com/workspace/drive/picker/guides/web-picker) · [Cotas do Drive](https://developers.google.com/workspace/drive/api/guides/quotas)
 
 ## Inicialização da HML em 09/12/2026 UTC
 

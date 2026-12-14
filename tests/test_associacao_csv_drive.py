@@ -242,6 +242,30 @@ class TesteInterfaceCSVDrive(TestCase):
         self.listar.assert_not_called()
         self.ler.assert_not_called()
 
+    def test_indicadores_filtra_por_projeto_sem_misturar_referencias(self):
+        self.registros.return_value = [
+            dict(REGISTRO, id_projeto=1, csv_associado=REFERENCIA),
+            dict(REGISTRO, id_projeto="1", csv_associado="local.csv; antigo.csv"),
+            dict(REGISTRO, id_projeto=2, csv_associado=REFERENCIA),
+            dict(REGISTRO, id_projeto=2, csv_associado="drive:novo"),
+            dict(REGISTRO, id_projeto=3, csv_associado="drive:indisponivel"),
+        ]
+        app = self.abrir("Indicadores")
+        chave_projeto = f"projeto_indicadores_{EMAIL}"
+        chave_csv = f"csv_indicadores_{EMAIL}"
+        for projeto, opcoes in (
+            ("1", ["local.csv", "dados.csv"]),
+            ("2", ["dados.csv", "novo.csv"]),
+        ):
+            app.selectbox(key=chave_projeto).select(projeto).run()
+            self.assertFalse(app.exception)
+            self.assertEqual(app.selectbox(key=chave_csv).options, opcoes)
+        app.selectbox(key=chave_projeto).select("3").run()
+        self.assertFalse(app.exception)
+        self.assertFalse(any(campo.key == chave_csv for campo in app.selectbox))
+        self.cadastrar.assert_not_called()
+        self.atualizar.assert_not_called()
+
 
 class TestePersistenciaAssociacao(TestCase):
     def test_mantem_nove_colunas_e_detecta_conflito_no_csv_local(self):

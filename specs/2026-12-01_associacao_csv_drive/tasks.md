@@ -23,7 +23,8 @@
 
 - [ ] **CA7, próxima ação** — Obter acesso administrativo aos Secrets da HML, ativar a segunda conta e testar um CSV fictício antes e depois do compartilhamento. Registrar se a segunda conta precisa de autorização adicional por arquivo. Reverter o acesso temporário após CA4 e CA7, conforme [validation.md](validation.md#acesso-temporário-e-revisão-implantada).
 - [ ] **CA6** — Decidir se selecionar arquivos fora da lista inicial é indispensável. O critério vigente exige Picker. Aprovar qualquer mudança de escopo no SDD e autorizar a implementação da Entrega 2.
-- [ ] **CA8** — Após autorização, implementar e homologar o filtro por projeto. Completar as evidências dos critérios aprovados e a revisão de segurança.
+- [x] **CA8** — Implementar filtro de CSVs por projeto em Indicadores e validar agrupamento localmente.
+- [ ] **CA8** — Homologar o filtro em HML com dois projetos e um CSV associado a ambos. Completar as evidências dos critérios aprovados e a revisão de segurança.
 
 ## Melhorias futuras e decisões pendentes
 
