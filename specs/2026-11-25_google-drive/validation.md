@@ -17,6 +17,8 @@ Em 25/11/2026, `python -m unittest discover -s tests -v` executou seis testes co
 
 ## Comparação dos arquivos da HML
 
+Em 14/12/2026, a equipe reportou igualdade byte a byte entre o download local e a cópia baixada do Drive. Ambos tinham 530 bytes. A mesma rodada confirmou o destino em Meu Drive e a abertura pelo link retornado. A evidência, incluindo o SHA-256, está no [registro de CA5](../2026-12-01_associacao_csv_drive/validation.md#ca5-em-14122026). O download após falha de autorização e a comprovação específica de que o download isolado não cria arquivo no Drive continuam pendentes em HML.
+
 Em 01/12/2026, foi localizado somente `conteudos_aprovados.csv` em Downloads. O arquivo tem 250 bytes e SHA-256 `8620099f0b14ce17f2a546710bb02944b0f80194588d17992641dce0b56ceb0c`. A segunda cópia, baixada do Drive, não foi localizada nessa pasta. A igualdade dos hashes permanece sem confirmação. A abertura do arquivo via link em janela anônima já havia sido confirmada no ensaio da HML.
 
 ## Revisão de código e segurança

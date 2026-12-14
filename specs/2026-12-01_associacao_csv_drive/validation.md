@@ -59,7 +59,11 @@ Na revisão deste registro, os 25 testes passaram em 9,628 s no Conda `gestao_co
 
 O patch temporário `5630c9d` está publicado na branch de implantação da HML. A configuração da conta temporária aguarda acesso administrativo aos Secrets da HML. O patch permanece publicado para os ensaios de CA4 e CA7. CA5 pode prosseguir com uma conta já autorizada no app e apta a enviar arquivos ao Drive.
 
-**Roteiro mínimo de CA5.** Reaproveitar a suíte local aprovada e a conferência das nove colunas na HML. Na página Exportação CSV, usar dados fictícios com dois conteúdos aprovados, um com referência legada e outro com `drive:<id>`. Baixar o CSV pelo app, enviá-lo ao Drive e baixar a cópia pelo link retornado. Conferir os valores de `csv_associado`, a presença apenas de aprovados e a igualdade das cópias. Registrar a revisão em execução, a data e o resultado. A execução manual permanece pendente.
+### CA5 em 14/12/2026
+
+**Resultado reportado na HML.** O CSV baixado pelo app e a cópia do Drive eram idênticos byte a byte. Ambos tinham 530 bytes e SHA-256 `f66ca84ff912958a9f89b16176ff8f13522f026c36626e91e92caa7382188e13`. As nove colunas foram preservadas. O CSV incluiu os aprovados 101, 102 e 104, preservou a referência `drive:<id>` do 104 e excluiu o 103. O arquivo foi criado em Meu Drive às 11h07 e aberto pelo link retornado. A ponta da branch de implantação era `ba3335b9`. O SHA executado permanece sem confirmação.
+
+**Pendente.** Conferir `csv_associado` de um aprovado com referência legada, preferencialmente na cópia de 530 bytes já obtida, comparando com o valor de origem. Confirmar o download na mesma sessão após uma falha de autorização do Drive, antes de reautenticar. Os testes locais já cobrem os dois comportamentos.
 
 ## Inicialização da HML em 09/12/2026 UTC
 
