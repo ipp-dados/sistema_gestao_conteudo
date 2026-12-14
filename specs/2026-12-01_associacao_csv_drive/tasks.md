@@ -13,17 +13,17 @@
 - [x] Concluir CA2 em HML em 08/12/2026. Confirmar o nome original do CSV e o salvamento da troca de vínculo na edição, com conferência das referências na planilha após a troca e a restauração da associação original.
 - [x] Consolidar em 09/12/2026 as evidências existentes de testes locais, homologação e inicialização da HML em [validation.md](validation.md).
 
-### Retomada em 10/12/2026
+### Pendências essenciais em 14/12/2026
 
 - [ ] **CA4** — Confirmar em HML o comportamento após perda de acesso por permissão e verificar na planilha se a referência `drive:<id>` permanece ao salvar outro campo do conteúdo.
-- [ ] **CA5** — Confirmar manualmente o download após falha de autorização. A evidência automatizada está aprovada. Em 14/12, a HML confirmou download e envio idênticos e, em um download posterior, a preservação dos valores legado, vazio e Drive em `csv_associado`. Ver [validation.md](validation.md#ca5-em-14122026).
-- [ ] **Ambiente HML** — Confirmar o SHA efetivamente executado e, se houver registro histórico, o runtime da homologação de 07/12. As versões identificadas nos logs correspondem à inicialização de 09/12 UTC.
+- [ ] **CA5 e recuperação do Drive** — Em uma sessão com falha de autorização, confirmar o download antes da reautenticação e conferir a recuperação da consulta após novo login. Reaproveitar os [resultados de 14/12](validation.md#retomada-de-14122026).
+- [ ] **Ambiente HML** — Confirmar o SHA efetivamente executado no Streamlit para vincular a homologação à revisão publicada.
 
 ## Entrega 2
 
-- [ ] Aprovar a configuração e o componente do Picker e preparar o projeto Google de HML.
-- [ ] Integrar seleção, validar compartilhamento com duas contas e organizar referências por projeto.
-- [ ] Executar testes automatizados e homologar CA6 a CA8. Revisar segurança e atualizar a documentação funcional e a política de privacidade quando aplicável.
+- [ ] **CA7, próxima ação** — Obter acesso administrativo aos Secrets da HML, ativar a segunda conta e testar um CSV fictício antes e depois do compartilhamento. Registrar se a segunda conta precisa de autorização adicional por arquivo. Reverter o acesso temporário após CA4 e CA7, conforme [validation.md](validation.md#acesso-temporário-e-revisão-implantada).
+- [ ] **CA6** — Decidir se selecionar arquivos fora da lista inicial é indispensável. O critério vigente exige Picker. Aprovar qualquer mudança de escopo no SDD e autorizar a implementação da Entrega 2.
+- [ ] **CA8** — Após autorização, implementar e homologar o filtro por projeto. Completar as evidências dos critérios aprovados e a revisão de segurança.
 
 ## Melhorias futuras e decisões pendentes
 
@@ -32,7 +32,7 @@
 - [ ] Avaliar a fixação das dependências e a definição de um ambiente reproduzível de referência.
 - [ ] Revisar o requisito mínimo de Python.
 - [ ] Registrar a depreciação de `use_container_width` observada nos testes locais.
-- [ ] Avaliar a necessidade funcional do Google Picker antes de autorizar sua implementação.
+- [ ] Recuperar, se disponível, o registro histórico do runtime da sessão de 07/12. O inventário atual da HML corresponde à inicialização de 09/12 UTC.
 
 ## Verificação do ambiente da HML
 

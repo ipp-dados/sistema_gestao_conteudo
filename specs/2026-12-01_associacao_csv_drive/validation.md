@@ -1,6 +1,6 @@
 # Validação da associação de CSVs do Drive
 
-**Situação em 09/12/2026** — Entrega 1 verificada localmente. Na homologação manual, CA1 e CA3 foram aprovados em 07/12/2026 e CA2 em 08/12/2026. CA4 e CA5 têm evidência parcial em HML e ficam para retomada em 10/12/2026. Entrega 2 ainda não iniciada.
+**Situação em 14/12/2026.** CA1–CA3 aprovados. CA4 e CA5 aprovados localmente e parcialmente homologados. CA6–CA8 pendentes. A Entrega 2 tem preparação de acesso em HML, com implementação ainda pendente.
 
 ## Testes automatizados
 
@@ -9,7 +9,7 @@ Em 01/12/2026, a suíte completa de `unittest` executou **25 testes com sucesso*
 - **IPP, 07/12/2026 (resultado reportado)** — 25 testes aprovados em 9,893 segundos no ambiente Conda `gestao_conteudo`, com Python 3.11.15 e Streamlit 1.66.0. Leitura de Secrets bloqueada. O registro local identifica a execução via `conda run` na revisão `a6b9d76`, a recorrência dos avisos de `use_container_width` e `ScriptRunContext`, a importação bem-sucedida das dez dependências declaradas e o resultado de `pip check` sem conflitos.
 - **Computador pessoal, 08/12/2026 (execução verificada nesta sessão)** — No commit `a6b9d76`, 25 testes aprovados em 10,588 segundos no ambiente `.venv`, com Python 3.12.10 e Streamlit 1.67.0. `pip check` sem conflitos. Leitura de Secrets bloqueada, APIs simuladas e CSV temporário.
 
-## Homologação presencial de 07/12/2026
+## Estado dos critérios em 14/12/2026
 
 Conforme o relato da sessão no IPP, a autenticação Google e a conexão com Google Sheets funcionaram. A conta de serviço começou com permissão de Leitor. Após receber permissão de gravação, foi cadastrado o conteúdo fictício 104, do projeto 1, com status Rascunho. O SHA executado e o runtime da sessão de 07/12 ainda precisam ser confirmados. O inventário abaixo se refere à inicialização de 09/12 UTC.
 
@@ -19,7 +19,7 @@ Conforme o relato da sessão no IPP, a autenticação Google e a conexão com Go
 | CA2 | Prévia de cadastro e edição sem gravação, persistência de `drive:<id>` ao salvar e leitura pelo mesmo ID com metadados de arquivo renomeado. Sair da edição sem salvar preservou o vínculo anterior. | Em 07/12, seleção, leitura e prévia no cadastro, persistência de `drive:<id>` em `csv_associado`, recuperação automática do vínculo na edição e leitura após renomear o arquivo. Em 08/12, confirmação do nome original, da troca de vínculo na edição e das referências persistidas após a troca e a restauração da associação original. | Local e HML manual aprovados |
 | CA3 | Consulta sob demanda e seleção em Indicadores acionaram a leitura pelo ID sem gravação. Indicadores também manteve a leitura local. | Pesquisa pelo ID 104 aprovada. Os dois botões de visualização e prévia funcionaram e o CSV foi lido em Indicadores. | Local e HML manual aprovados |
 | CA4 | Token ausente, 401/403/404 e timeout tiveram mensagens sem o detalhe simulado. Arquivo inválido ou acima de 5 MiB foi rejeitado. A aplicação preservou vínculo indisponível e recusou substituição cujo arquivo falhou. | Após mover o arquivo para a lixeira, a interface mostrou “O arquivo não é um CSV disponível no Drive.” Após restaurá-lo, a leitura voltou a exibir os dois registros esperados. Falta testar a perda de acesso por permissão e confirmar que salvar outro campo preserva o vínculo indisponível. | Local aprovado. HML parcial |
-| CA5 | CSV local conservou as nove colunas e detectou conflito no vínculo. Importação e edição preservaram valores legados. A suíte de exportação passou e o CSV de aprovados incluiu a referência sem listar ou ler anexos. | Os registros anteriores e as nove colunas da planilha foram preservados. A listagem dos CSVs anteriormente exportados confirmou a disponibilidade desses arquivos. Falta confirmar download e envio de aprovados com referências legadas e do Drive. | Local aprovado. HML parcial |
+| CA5 | CSV local conservou as nove colunas e detectou conflito no vínculo. Importação e edição preservaram valores legados. A exportação preservou a referência sem ler anexos e manteve o download após falha de autorização. | Download, envio e preservação das referências comprovados nos [ensaios de 14/12](#ca5-em-14122026). Falta confirmar o download após falha de autorização. | Local aprovado. HML parcial |
 | CA6 | Simular seleção, cancelamento e retorno de ID inválido ou sem acesso pelo componente. | Selecionar no Picker um CSV ausente na listagem inicial e conferir a prévia. | Pendente |
 | CA7 | Simular respostas de duas sessões para o mesmo ID e ausência de cache entre contas. | Comprovar acesso negado, compartilhamento e leitura pela segunda conta, registrando se o Picker foi necessário. | Pendente |
 | CA8 | Agrupar registros com projetos distintos e um arquivo associado a mais de um projeto. | Filtrar dois projetos e conferir os arquivos listados. | Pendente |
@@ -47,21 +47,33 @@ O conteúdo 104 foi recuperado corretamente. O nome original do CSV foi confirma
 
 ## Consolidação de 09/12/2026
 
-O registro desta data reúne as evidências anteriores do ambiente Conda no IPP, da homologação no navegador e da inicialização da HML descrita abaixo. Os resultados locais e manuais foram reaproveitados. A evidência disponível mantém CA4 e CA5 parcialmente homologados. Os cenários ainda abertos e a confirmação do SHA da HML estão na [lista de retomada de 10/12](tasks.md#retomada-em-10122026).
+O registro desta data reúne as evidências anteriores do ambiente Conda no IPP, da homologação no navegador e da inicialização da HML descrita abaixo. As pendências atuais constam em [tasks.md](tasks.md).
 
 ## Retomada de 14/12/2026
 
 ### Correção da recuperação de autorização do Drive
 
-Em Conda, com transporte simulado, uma resposta HTTP 401 gerou `RefreshError` antes de chegar ao tratamento de `HttpError`. HTTP 503 também reproduziu o aviso genérico original. A causa da ocorrência real na HML ainda precisa de confirmação. A correção atende CA4 e CA5 e mantém os escopos e o fluxo de login existentes. O botão de reautenticação encerra a sessão atual e o envio continua dependendo de um clique explícito.
+O login do Streamlit pode continuar válido enquanto a credencial de acesso ao Drive expira ou é revogada. O cliente Drive recebia apenas o token de acesso. Em Conda, com transporte simulado, um HTTP 401 levou o cliente a tentar renová-lo e gerar `RefreshError` antes de chegar ao tratamento de `HttpError`. Um HTTP 503 também reproduziu o aviso genérico. A causa da ocorrência real na HML permanece indeterminada. [Sessão do Streamlit](https://docs.streamlit.io/develop/concepts/connections/authentication) · [Erros da API Drive](https://developers.google.com/workspace/drive/api/guides/handle-errors)
+
+A correção classifica `RefreshError` e HTTP 401 como falhas de autorização em listagem, leitura e envio. Distingue autorização, permissão, limites e indisponibilidade. Os logs registram operação, categoria, classe da exceção e status HTTP, quando disponível. O botão de reautenticação encerra a sessão atual. O download continua disponível durante a falha e um novo envio exige clique explícito. Escopos OAuth e arquitetura de autenticação foram preservados.
 
 Na revisão deste registro, os 25 testes passaram em 9,628 s no Conda `gestao_conteudo` (Python 3.11.15 e Streamlit 1.66.0), com APIs simuladas e Secrets bloqueados. A validação cobre `RefreshError` e HTTP 401 nas três operações, o botão de reautenticação, os limites HTTP 403 e 429, a preservação do download e a sanitização de mensagens e logs. A validação autenticada na HML permanece pendente.
 
-O patch temporário `5630c9d` está publicado na branch de implantação da HML. A configuração da conta temporária aguarda acesso administrativo aos Secrets da HML. O patch permanece publicado para os ensaios de CA4 e CA7. CA5 pode prosseguir com uma conta já autorizada no app e apta a enviar arquivos ao Drive.
+### Acesso temporário e revisão implantada
+
+O patch `5630c9d5c517d015e6fe06ab26f0715c89f88b0d` permite uma segunda conta apenas quando `[hml].email_temporario` está definido nos Secrets. O teste direcionado confirmou o comportamento original sem a configuração, a exigência de login Google e a ausência da exceção no bypass local. A ativação aguarda acesso administrativo aos Secrets da HML. Login real da conta temporária e colaboração no Drive continuam pendentes.
+
+Após CA4 e CA7, remover `email_temporario` dos Secrets da HML, reverter `5630c9d` em `deploy/hml-google-drive` e verificar que a conta temporária voltou a ser bloqueada. A correção de autorização permanece na branch.
+
+| Revisão | Destino e evidência |
+|---|---|
+| `cf10431cb12626d6d31a35e8df29c148669a5e8e` | Correção e testes na branch de trabalho em `origin`. |
+| `ba3335b9e75c179b27dab970fc5e90f0980392d0` | Correção publicada sobre `5630c9d` em `waleskamarques-eng/sistema_gestao_conteudo:deploy/hml-google-drive`, com entrada `app.py`. Ponta remota confirmada. SHA do runtime ainda sem evidência. |
+| `b644c56` e `681a1c7` | Registros de homologação e da referência legada publicados na branch de trabalho em `origin`. |
 
 ### CA5 em 14/12/2026
 
-**Resultado reportado na HML.** O CSV baixado pelo app e a cópia do Drive eram idênticos byte a byte. Ambos tinham 530 bytes e SHA-256 `f66ca84ff912958a9f89b16176ff8f13522f026c36626e91e92caa7382188e13`. As nove colunas foram preservadas. O CSV incluiu os aprovados 101, 102 e 104, preservou a referência `drive:<id>` do 104 e excluiu o 103. O arquivo foi criado em Meu Drive às 11h07 e aberto pelo link retornado. A ponta da branch de implantação era `ba3335b9`. O SHA executado permanece sem confirmação.
+**Resultado reportado na HML.** O CSV baixado pelo app e a cópia do Drive eram idênticos byte a byte. Ambos tinham 530 bytes e SHA-256 `f66ca84ff912958a9f89b16176ff8f13522f026c36626e91e92caa7382188e13`. As nove colunas foram preservadas. O CSV incluiu os aprovados 101, 102 e 104, preservou a referência `drive:<id>` do 104 e excluiu o 103. O arquivo foi criado em Meu Drive às 11h07 e aberto pelo link retornado.
 
 **Referência legada confirmada na HML em 14/12 (resultado reportado).** O download `conteudos_aprovados (6).csv` continha três registros aprovados e nove colunas. Em `csv_associado`, preservou `ca5_teste.csv` no 101, o valor vazio no 102 e `drive:1Lso0l-zpt5NIDp1K91Zre8GzHBIPe-xV` no 104.
 
