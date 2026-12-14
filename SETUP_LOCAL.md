@@ -99,6 +99,12 @@ Em **APIs e serviços → Biblioteca**, pesquise e ative:
 - **Google Sheets API**: necessária para acessar a planilha.
 - **Google Drive API**: necessária para enviar o CSV para Meu Drive.
 
+### Ensaio do fluxo multiprojeto
+
+Em ambiente local isolado, acrescente `[multiprojeto]` com `habilitado = true` ao `secrets.toml`. Para uma base CSV nova, use `[dev].armazenamento = "csv"` e aponte `arquivo_csv` para um caminho de teste ainda inexistente. O app prepara os arquivos de catálogo irmãos e a base de conteúdos.
+
+Em uma cópia de testes no Sheets, prepare as abas `PROJETOS` (`id_projeto,nome`) e `PLANILHAS_INDICADORES` (`id_planilha_indicadores,id_projeto,nome,referencia_fonte`). Preserve o cabeçalho A:I de `CONTEUDOS` e acrescente `id_planilha_indicadores` em J. Homologue a migração dos registros existentes antes de habilitar o modo em uma base já utilizada. No JSON de importação, use o ID do projeto mostrado na interface de importação.
+
 Se a autorização do Drive expirar ou for recusada como inválida, use **Entrar novamente com o Google** na barra lateral. O CSV de aprovados continua disponível para download durante a falha. Após entrar novamente, clique em **Enviar ao Google Drive** para iniciar um novo envio.
 
 ### 3.3. Configurar a tela de consentimento

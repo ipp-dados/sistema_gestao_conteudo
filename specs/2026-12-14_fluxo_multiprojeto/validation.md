@@ -1,18 +1,22 @@
 # Validação do fluxo editorial multiprojeto
 
-**Situação:** plano de validação. Implementação, testes e piloto pendentes.
+**Situação:** primeiro incremento validado localmente. Migração de uma base existente, homologação e piloto pendentes.
 
 | Critério | Cenário e evidência a registrar | Estado |
 |---|---|---|
-| MP1 | AppTest com login simulado, dois projetos criados, recuperação em nova sessão e bloqueio de conta fora da lista. Confirmar login Google e persistência em HML. | Pendente |
-| MP2 | AppTest e HML com duas planilhas de um projeto e uma de outro. Conferir navegação, listas e ausência de contexto. | Pendente |
-| MP3 | Testar chave repetida entre planilhas, vínculo inválido, edição concorrente, troca de contexto, tentativa com formulário antigo e revisão no contexto correto. | Pendente |
+| MP1 | Dois projetos fictícios criados pela interface da demo e recuperados no CSV temporário. Regressão de bloqueio de conta não autorizada passou. | Parcial. Falta o percurso com login Google e persistência em HML. |
+| MP2 | Repositório com dois projetos e três planilhas. AppTest confirmou Indicadores antes de Conteúdos, cadastro associado e limpeza da planilha na troca de projeto. | Evidência local. Falta HML. |
+| MP3 | Repositório recusou duplicata no mesmo projeto e planilha de outro projeto, detectou edição concorrente e preservou a referência. AppTest confirmou cadastro contextual e bloqueio sem planilha. | Parcial. Falta testar submissão antiga e revisão em HML. |
 | MP4 | Testar JSON legado compatível, projeto divergente, duplicidade e cancelamento. Simular falha após escrita parcial e verificar retomada sem duplicatas. | Pendente |
-| MP5 | Comparar exportações de dois contextos com aprovados e rascunhos. Verificar nove colunas, bytes iguais no download e envio e isolamento por contexto. Reusar provas do Drive para cenários equivalentes. | Pendente |
-| MP6 | Ensaiar em cópia isolada com vínculos vazios, listas legadas, referências Drive disponíveis e indisponíveis, duplicatas e destinos ambíguos. Registrar contagens, chaves, valores A:I, vínculos, reexecução e retorno com reconciliação. | Pendente |
+| MP5 | AppTest do app principal exportou apenas o aprovado da planilha selecionada entre aprovados e rascunhos de duas planilhas. Conferiu nove colunas e envio simulado com os mesmos bytes após clique. | Evidência local. Falta HML no esquema migrado. |
+| MP6 | Teste com CSV temporário confirmou recusa de gravação contextual sobre cabeçalho legado e preservação do registro com lista de referências. | Parcial. Faltam ensaio de migração, reexecução e retorno em cópia. |
 | MP7 | Sessão beta com Léo. Conferir ausência dos cadastros do piloto no início. Observar criação do projeto, cadastro das planilhas, entrada manual e JSON, revisão e exportação. Registrar bloqueios e resultado. | Pendente |
 
 Registrar data, revisão, ambiente, origem e resultado. Usar CSV temporário ou planilha isolada em ensaios de escrita. Manter credenciais e dados pessoais fora do registro.
+
+## Primeiro incremento em 14/12/2026
+
+Na revisão deste registro, a suíte de 30 testes passou em 11,735 s no Conda `gestao_conteudo` (Python 3.11.15 e Streamlit 1.66.0). Depois de ampliar o teste de exportação para exercitar o envio no app principal com Drive simulado, os quatro testes direcionados passaram em 2,895 s. Os cenários novos usaram CSV temporário e Secrets simulados. O Google Sheets real, o Drive real e a produção ficaram fora desta rodada.
 
 ## Evidência anterior reutilizável
 
