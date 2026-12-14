@@ -63,7 +63,9 @@ O patch temporário `5630c9d` está publicado na branch de implantação da HML.
 
 **Resultado reportado na HML.** O CSV baixado pelo app e a cópia do Drive eram idênticos byte a byte. Ambos tinham 530 bytes e SHA-256 `f66ca84ff912958a9f89b16176ff8f13522f026c36626e91e92caa7382188e13`. As nove colunas foram preservadas. O CSV incluiu os aprovados 101, 102 e 104, preservou a referência `drive:<id>` do 104 e excluiu o 103. O arquivo foi criado em Meu Drive às 11h07 e aberto pelo link retornado. A ponta da branch de implantação era `ba3335b9`. O SHA executado permanece sem confirmação.
 
-**Pendente.** Conferir `csv_associado` de um aprovado com referência legada, preferencialmente na cópia de 530 bytes já obtida, comparando com o valor de origem. Confirmar o download na mesma sessão após uma falha de autorização do Drive, antes de reautenticar. Os testes locais já cobrem os dois comportamentos.
+**Referência legada confirmada na HML em 14/12 (resultado reportado).** O download `conteudos_aprovados (6).csv` continha três registros aprovados e nove colunas. Em `csv_associado`, preservou `ca5_teste.csv` no 101, o valor vazio no 102 e `drive:1Lso0l-zpt5NIDp1K91Zre8GzHBIPe-xV` no 104.
+
+**Download após falha de autorização.** Aprovado nos testes automatizados com HTTP 401 e `RefreshError`. A confirmação manual na mesma sessão da HML, antes de reautenticar, permanece pendente.
 
 ## Inicialização da HML em 09/12/2026 UTC
 

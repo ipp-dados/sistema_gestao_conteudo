@@ -16,7 +16,7 @@
 ### Retomada em 10/12/2026
 
 - [ ] **CA4** — Confirmar em HML o comportamento após perda de acesso por permissão e verificar na planilha se a referência `drive:<id>` permanece ao salvar outro campo do conteúdo.
-- [ ] **CA5** — Conferir em HML o valor legado exportado em `csv_associado` e comprovar o download após falha de autorização. Em 14/12, download e envio geraram arquivos idênticos, com as nove colunas, apenas aprovados e a referência Drive preservada. Ver [validation.md](validation.md#ca5-em-14122026).
+- [ ] **CA5** — Confirmar manualmente o download após falha de autorização. A evidência automatizada está aprovada. Em 14/12, a HML confirmou download e envio idênticos e, em um download posterior, a preservação dos valores legado, vazio e Drive em `csv_associado`. Ver [validation.md](validation.md#ca5-em-14122026).
 - [ ] **Ambiente HML** — Confirmar o SHA efetivamente executado e, se houver registro histórico, o runtime da homologação de 07/12. As versões identificadas nos logs correspondem à inicialização de 09/12 UTC.
 
 ## Entrega 2
