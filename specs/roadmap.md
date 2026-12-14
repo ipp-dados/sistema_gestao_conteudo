@@ -1,6 +1,6 @@
 # Roadmap
 
-**Situação:** a gerar. Este arquivo será produzido a partir de [`stakeholders_description.md`](stakeholders_description.md), depois que os requisitos forem registrados. Em seguida, a seção "Princípios de produto" de [`constitution.md`](constitution.md) será completada com base nele.
+**Situação:** fluxo multiprojeto aprovado para implementação incremental a partir dos requisitos registrados em [`stakeholders_description.md`](stakeholders_description.md). Demais temas seguem como candidatos.
 
 ## Como será gerado
 
@@ -12,7 +12,7 @@
 
 | Ordem | Especificação (pasta / branch) | Requisitos atendidos | Depende de | Situação |
 |---|---|---|---|---|
-| | | | | |
+| 1 | [Fluxo editorial multiprojeto](2026-12-14_fluxo_multiprojeto/spec.md) | RF-01, RF-02, RNF-01. Constituição §§ 4, 6–8. | Base da associação Drive e ensaio de migração conforme o [plano](2026-12-14_fluxo_multiprojeto/plan.md). | Em implementação |
 
 Situações possíveis: Planejada, Em especificação, Em implementação, Em validação, Concluída.
 

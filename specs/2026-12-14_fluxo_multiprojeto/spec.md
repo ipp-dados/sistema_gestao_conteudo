@@ -1,0 +1,37 @@
+# Fluxo editorial por projeto e planilha de indicadores
+
+**Situação:** aprovada como base para implementação incremental. Origem: reunião com Léo em 14/12/2026.
+
+## Objetivo
+
+Permitir que um usuário autenticado organize e execute o fluxo editorial completo em projetos cadastrados pela interface. Cada projeto pode ter várias planilhas de indicadores. Cada planilha pertence a um projeto e pode ter vários conteúdos. Cada conteúdo pertence a uma única planilha de indicadores e ao projeto dessa planilha.
+
+**Diretriz de Léo para o beta.** Entregar um sistema simples e funcional, que permita criar e gerir um projeto com autonomia. Priorizar a experiência da interface e a manutenção, reutilizando a arquitetura e as dependências existentes. Adotar a menor solução que satisfaça cada critério, com controles de segurança, integridade e rastreabilidade preservados.
+
+## Fluxo e requisitos
+
+1. Autenticar com Google, conforme o controle de acesso vigente.
+2. Selecionar ou criar um projeto. Selecionar ou cadastrar, em **Indicadores**, uma planilha de indicadores do projeto ativo.
+3. Em **Conteúdos**, cadastrar, consultar e editar conteúdos no contexto selecionado. **Importação JSON**, **Revisões** e **Exportação CSV** usam o mesmo contexto. Indicadores aparece antes de Conteúdos na navegação.
+4. Mostrar projeto e planilha ativos. Ao mudar de projeto, limpar a planilha selecionada. Ao mudar de contexto, invalidar prévias, confirmações e resultados de ações do contexto anterior. Na ausência de contexto válido, indicar o próximo passo e impedir ações fora de contexto.
+5. Manter prévia e confirmação na importação, concorrência na edição, status editoriais, download e envio explícito de aprovados ao Drive.
+6. Permitir que Léo, usuário beta, crie pela interface o projeto **Fundação João Pinheiro — Déficit Habitacional**, cadastre suas planilhas e insira os próprios conteúdos. O roteiro do beta começa sem esses cadastros. Projetos e planilhas são dados cadastráveis.
+
+## Critérios de aceitação
+
+| ID | Evidência esperada |
+|---|---|
+| MP1 | Após autenticar, criar dois projetos vazios pela interface, recarregar a sessão, encontrá-los na lista e selecionar cada um. Conta fora da lista continua bloqueada. |
+| MP2 | Em Indicadores, cadastrar duas planilhas no primeiro projeto e uma no segundo. Cada lista mostra apenas as planilhas do projeto ativo. Os rótulos e a ordem de navegação orientam o fluxo. |
+| MP3 | Criar, consultar, editar e revisar conteúdos em dois contextos. Uma troca de projeto ou planilha impede gravação a partir do formulário anterior. Uma edição concorrente é recusada. |
+| MP4 | Importar JSON compatível com o contexto por prévia e confirmação. Arquivo de outro projeto, registro duplicado ou confirmação aberta em contexto anterior não gera gravação indevida. Um lote interrompido informa o que gravou e pode ser retomado sem duplicar conteúdos. |
+| MP5 | Exportar apenas aprovados da combinação selecionada, com as nove colunas no formato legado. Download e envio usam os mesmos bytes. Falha de autorização do Drive preserva o download e permite reautenticação. |
+| MP6 | Ensaiar migração, reexecução e retorno em cópia com registros vazios, legados múltiplos e referências Drive válidas e indisponíveis. As nove colunas de cada registro original, seus identificadores e seus vínculos são preservados. Divergências e associações ambíguas ficam explícitas, com aprovação antes da virada. |
+| MP7 | Léo percorre criação do projeto e das planilhas, cadastro manual, importação, revisão e exportação pela interface, sem preparação desses cadastros pela equipe. Registrar a revisão testada e os resultados com dados autorizados. |
+
+## Decisões aprovadas
+
+- Manter CSV via Drive, cadastro manual, importação JSON e as opções CSV locais existentes. Manter Google Sheets como armazenamento. A leitura direta de Google Sheets nativo permanece fora desta etapa.
+- Preservar os vínculos históricos. Casos vazios, múltiplos ou indisponíveis que não tenham destino inequívoco exigem tratamento explícito antes da virada.
+- Manter provisoriamente a autorização no nível do aplicativo e respeitar as permissões individuais do Drive. A política definitiva de acesso entre projetos precisa de decisão antes da liberação beta.
+- Manter o Picker no CA6. O cadastro multiprojeto com fontes já disponíveis pode avançar em paralelo.

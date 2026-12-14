@@ -32,7 +32,8 @@ Origem: parte interessada ou reunião que pediu o requisito.
 
 | ID | Requisito | Origem | Prioridade | Observações |
 |---|---|---|---|---|
-| RF-01 | | | | |
+| RF-01 | Criar e selecionar projetos e cadastrar várias planilhas de indicadores por projeto. Cada planilha pode ter vários conteúdos. | Reunião com Léo, 14/12/2026 | Essencial | Cadastro pela interface. |
+| RF-02 | Após o login Google, selecionar projeto e planilha, preencher conteúdos manualmente ou por JSON, revisar e exportar aprovados. | Reunião com Léo, 14/12/2026 | Essencial | Indicadores antecede Conteúdos. |
 
 ## Requisitos não funcionais
 
@@ -40,7 +41,7 @@ Origem: parte interessada ou reunião que pediu o requisito.
 
 | ID | Requisito | Origem | Prioridade | Observações |
 |---|---|---|---|---|
-| RNF-01 | | | | |
+| RNF-01 | Operar com projetos e planilhas cadastráveis e independentes de valores fixados no código. | Reunião com Léo, 14/12/2026 | Essencial | Léo cria o projeto Fundação João Pinheiro — Déficit Habitacional, suas planilhas e seus conteúdos pela interface durante o beta. |
 
 ## Restrições e premissas
 
