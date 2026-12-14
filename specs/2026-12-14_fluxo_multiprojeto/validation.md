@@ -7,9 +7,9 @@
 | MP1 | Dois projetos fictícios criados pela interface da demo e recuperados no CSV temporário. Regressão de bloqueio de conta não autorizada passou. | Parcial. Falta o percurso com login Google e persistência em HML. |
 | MP2 | Repositório com dois projetos e três planilhas. AppTest confirmou Indicadores antes de Conteúdos, cadastro associado e limpeza da planilha na troca de projeto. | Evidência local. Falta HML. |
 | MP3 | Repositório recusou duplicata no mesmo projeto e planilha de outro projeto, detectou edição concorrente e preservou a referência. AppTest confirmou cadastro contextual e bloqueio sem planilha. | Parcial. Falta testar submissão antiga e revisão em HML. |
-| MP4 | Testar JSON legado compatível, projeto divergente, duplicidade e cancelamento. Simular falha após escrita parcial e verificar retomada sem duplicatas. | Pendente |
+| MP4 | AppTest com JSON fictício confirmou recusa de outro projeto, prévia sem gravação, confirmação explícita e vínculo à planilha ativa. O conteúdo apareceu em Revisões apenas no contexto correto e entrou na exportação após aprovação. | Parcial. Faltam falha parcial, retomada e HML. |
 | MP5 | AppTest do app principal exportou apenas o aprovado da planilha selecionada entre aprovados e rascunhos de duas planilhas. Conferiu nove colunas e envio simulado com os mesmos bytes após clique. | Evidência local. Falta HML no esquema migrado. |
-| MP6 | Teste com CSV temporário confirmou recusa de gravação contextual sobre cabeçalho legado e preservação do registro com lista de referências. | Parcial. Faltam ensaio de migração, reexecução e retorno em cópia. |
+| MP6 | Ensaio local em CSV temporário com quatro conteúdos fictícios. Um mapa incompleto bloqueou a escrita de referências vazia e múltipla. Com destinos explícitos, a coluna J recebeu os vínculos e A:I preservou todos os valores, incluindo as duas referências Drive. A reaplicação manteve os mesmos bytes e o retorno restaurou a cópia original. | Parcial. Falta ensaiar no Sheets e reconciliar alterações posteriores à virada. |
 | MP7 | Sessão beta com Léo. Conferir ausência dos cadastros do piloto no início. Observar criação do projeto, cadastro das planilhas, entrada manual e JSON, revisão e exportação. Registrar bloqueios e resultado. | Pendente |
 
 Registrar data, revisão, ambiente, origem e resultado. Usar CSV temporário ou planilha isolada em ensaios de escrita. Manter credenciais e dados pessoais fora do registro.
@@ -18,6 +18,17 @@ Registrar data, revisão, ambiente, origem e resultado. Usar CSV temporário ou 
 
 Na revisão deste registro, a suíte de 30 testes passou em 11,735 s no Conda `gestao_conteudo` (Python 3.11.15 e Streamlit 1.66.0). Depois de ampliar o teste de exportação para exercitar o envio no app principal com Drive simulado, os quatro testes direcionados passaram em 2,895 s. Os cenários novos usaram CSV temporário e Secrets simulados. O Google Sheets real, o Drive real e a produção ficaram fora desta rodada.
 
+## Ensaio local de migração e fluxo editorial
+
+Em 14/12/2026, na revisão que acompanha este registro, **32 testes passaram** em 14,423 s no Conda `gestao_conteudo` (Python 3.11.15 e Streamlit 1.66.0). Após ampliar o percurso para incluir aprovação e exportação do conteúdo importado, os seis testes de multiprojeto passaram em 4,725 s. A migração foi ensaiada por aplicação controlada de um mapa apenas no CSV temporário do teste.
+
+## Roteiro de homologação
+
+1. Usar uma implantação HML autorizada apontando para uma planilha isolada. Preparar abas e cabeçalhos conforme [SETUP_LOCAL.md](../../SETUP_LOCAL.md) e habilitar o modo multiprojeto somente nesse ambiente. Registrar a revisão em execução.
+2. Em cópia fictícia, inventariar A:I e aprovar o mapa por chave composta. Acrescentar J, registrar os vínculos e comparar contagens e valores antes e depois. Ensaiar a restauração da cópia e reconciliar por chave qualquer escrita posterior à virada.
+3. Com login Google, criar dois projetos fictícios e cadastrar duas planilhas no primeiro e uma no segundo. Cadastrar um conteúdo manualmente, importar outro com confirmação, revisar, aprovar e exportar somente o contexto ativo. Comparar download e envio e verificar que trocas de contexto limpam edição e importação anteriores.
+4. Reservar o projeto Fundação João Pinheiro — Déficit Habitacional para criação pelo Léo durante o beta. A política definitiva de acesso entre projetos continua pendente antes da liberação.
+
 ## Evidência anterior reutilizável
 
-Na revisão `b939a2d` da associação Drive, o SDD registra 25 testes aprovados na correção de autorização, HML parcial em CA4 e CA5 e testes locais do CA8. A exportação em HML confirmou cópias idênticas, nove colunas, filtragem dos aprovados e preservação das referências legada e Drive. Esses resultados são a base de regressão. As evidências de MP1–MP7 serão coletadas na revisão multiprojeto.
+Na revisão `b939a2d` da associação Drive, o SDD registra 25 testes aprovados na correção de autorização, HML parcial em CA4 e CA5 e testes locais do CA8. A exportação em HML confirmou cópias idênticas, nove colunas, filtragem dos aprovados e preservação das referências legada e Drive. Esses resultados são a base de regressão.

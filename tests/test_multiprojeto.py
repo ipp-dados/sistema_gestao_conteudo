@@ -1,3 +1,6 @@
+import csv
+import json
+from io import BytesIO
 from pathlib import Path
 from re import subn
 from tempfile import TemporaryDirectory
@@ -10,6 +13,7 @@ from streamlit.testing.v1 import AppTest
 
 from repositorio_sheets import (
     COLUNA_PLANILHA,
+    COLUNAS,
     atualizar_conteudo,
     cadastrar_conteudo,
     cadastrar_planilha_indicadores,
@@ -164,3 +168,103 @@ class TesteMultiprojeto(TestCase):
                 COLUNA_PLANILHA: planilha[COLUNA_PLANILHA],
             })
         self.assertEqual(listar_conteudos(), antes)
+
+    def test_importacao_json_e_revisao_respeitam_o_contexto(self):
+        cadastrar_projeto("Primeiro")
+        cadastrar_projeto("Segundo")
+        primeiro, segundo = [item["id_projeto"] for item in listar_projetos()]
+        cadastrar_planilha_indicadores(primeiro, "A", "local.csv")
+        cadastrar_planilha_indicadores(segundo, "B", "outro.csv")
+        planilha, = listar_planilhas_indicadores(primeiro)
+        outra, = listar_planilhas_indicadores(segundo)
+        dados = {
+            "projeto": {"id_projeto": segundo, "nome": "Teste"},
+            "conteudos": [{
+                "id_conteudo": "json-1", "titulo": "Importado", "descricao": "Descrição",
+                "texto": "Análise", "status": "Em revisão", "fonte_texto": "Fonte fictícia",
+                "arquivos_dados": ["local.csv"],
+            }],
+        }
+        self.enterContext(patch.object(
+            st, "file_uploader", side_effect=lambda *args, **kwargs: BytesIO(json.dumps(dados).encode())
+        ))
+        app = AppTest.from_file(str(DEMO), default_timeout=15).run()
+        app.sidebar.selectbox(key="projeto_contexto").select(primeiro).run()
+        app.sidebar.selectbox(key="planilha_contexto").select(planilha[COLUNA_PLANILHA]).run()
+        app.radio[0].set_value("Importação JSON").run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any("diverge" in erro.value for erro in app.error))
+        self.assertEqual(listar_conteudos(), [])
+        dados["projeto"]["id_projeto"] = primeiro
+        app.run()
+        self.assertEqual(listar_conteudos(), [])
+        app.checkbox[0].check().run()
+        next(botao for botao in app.button if botao.label == "Importar conteúdos novos").click().run()
+        self.assertFalse(app.exception)
+        registro, = listar_conteudos()
+        self.assertEqual(registro[COLUNA_PLANILHA], planilha[COLUNA_PLANILHA])
+        app.radio[0].set_value("Revisões").run()
+        self.assertEqual(app.dataframe[0].value["titulo"].tolist(), ["Importado"])
+        app.sidebar.selectbox(key="projeto_contexto").select(segundo).run()
+        app.sidebar.selectbox(key="planilha_contexto").select(outra[COLUNA_PLANILHA]).run()
+        self.assertFalse(app.exception)
+        self.assertFalse(app.dataframe)
+        app.sidebar.selectbox(key="projeto_contexto").select(primeiro).run()
+        app.sidebar.selectbox(key="planilha_contexto").select(planilha[COLUNA_PLANILHA]).run()
+        app.radio[0].set_value("Conteúdos").run()
+        next(campo for campo in app.selectbox if campo.label == "Editar status").select("Aprovado")
+        next(botao for botao in app.button if botao.label == "Atualizar conteúdo").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(listar_conteudos()[0]["status"], "Aprovado")
+        app.radio[0].set_value("Exportação CSV").run()
+        self.assertEqual(app.dataframe[0].value["titulo"].tolist(), ["Importado"])
+
+    def test_ensaio_de_migracao_preserva_a_i_e_permite_retorno(self):
+        referencias = ("", "a.csv;b.csv", "drive:disponivel", "drive:indisponivel")
+        for numero, referencia in enumerate(referencias):
+            cadastrar_conteudo({
+                "id_projeto": "historico", "id_conteudo": str(numero),
+                "titulo": f"Conteúdo {numero}", "csv_associado": referencia,
+                "status": "Aprovado",
+            })
+        caminho = Path(st.secrets["dev"]["arquivo_csv"])
+        copia_original = caminho.read_bytes()
+        registros_originais = listar_conteudos()
+        # O catálogo do ensaio conserva o ID histórico, conforme o mapa aprovado de teste.
+        caminho.with_name("conteudos.projetos.csv").write_text(
+            "id_projeto,nome\nhistorico,Catálogo fictício\n", encoding="utf-8"
+        )
+        for referencia in referencias[2:]:
+            cadastrar_planilha_indicadores("historico", referencia, referencia)
+        plano = {
+            ("historico", str(numero)): planilha[COLUNA_PLANILHA]
+            for numero, planilha in enumerate(listar_planilhas_indicadores("historico"), start=2)
+        }
+
+        def aplicar_mapa():
+            with caminho.open(newline="", encoding="utf-8") as arquivo:
+                linhas = list(csv.reader(arquivo))
+            pendentes = [(linha[0], linha[1]) for linha in linhas[1:] if tuple(linha[:2]) not in plano]
+            if pendentes:
+                return pendentes
+            with caminho.open("w", newline="", encoding="utf-8") as arquivo:
+                csv.writer(arquivo).writerows([
+                    [*COLUNAS, COLUNA_PLANILHA],
+                    *([*linha[:9], plano[tuple(linha[:2])]] for linha in linhas[1:]),
+                ])
+            return []
+
+        self.assertEqual(aplicar_mapa(), [("historico", "0"), ("historico", "1")])
+        self.assertEqual(caminho.read_bytes(), copia_original)
+        for numero, fonte_aprovada in enumerate(("definido.csv", "a.csv")):
+            cadastrar_planilha_indicadores("historico", f"Destino explícito {numero}", fonte_aprovada)
+            plano["historico", str(numero)] = listar_planilhas_indicadores("historico")[-1][COLUNA_PLANILHA]
+        self.assertEqual(aplicar_mapa(), [])
+        migrado = caminho.read_bytes()
+        self.assertEqual(aplicar_mapa(), [])
+        self.assertEqual(caminho.read_bytes(), migrado)
+        registros = listar_conteudos()
+        self.assertEqual([{campo: item[campo] for campo in COLUNAS} for item in registros], registros_originais)
+        self.assertEqual({item[COLUNA_PLANILHA] for item in registros}, set(plano.values()))
+        caminho.write_bytes(copia_original)
+        self.assertEqual(listar_conteudos(), registros_originais)

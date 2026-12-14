@@ -12,6 +12,7 @@
 
 - [x] Implementar catálogos e vínculos no repositório, com paridade no CSV local.
 - [ ] Preparar inventário, mapa e procedimento reexecutável de migração. Ensaiar cópia, reconciliação e retorno.
+- [x] Ensaiar mapa explícito, reexecução e retorno em CSV fictício e validar localmente importação, revisão, aprovação e exportação contextual.
 - [x] Implementar cadastro e seleção de contexto, navegação e paridade na demo.
 - [x] Aplicar o contexto às páginas existentes de cadastro, consulta, edição, importação JSON, revisão e exportação.
 - [ ] Validar em HML a troca de contexto em formulários e a importação por JSON, incluindo interrupção e retomada.
