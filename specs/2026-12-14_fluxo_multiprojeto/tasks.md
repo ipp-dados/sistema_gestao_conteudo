@@ -21,6 +21,10 @@
 
 ## Continuidade em 15/12/2026 no IPP
 
+- [x] Preparar a base vazia, confirmar o compartilhamento por relato da responsável e publicar `c377033` na branch de HML.
+- [x] Ajustar identidade, contexto e navegação no app e na demo.
+- [ ] Confirmar configuração, revisão em execução e acesso efetivo na rodada integrada descrita em validation.md.
+
 1. Retomar no ambiente Conda `gestao_conteudo` e sincronizar a branch desta especificação por fast-forward. Usar configuração local isolada caso seja necessário mostrar a interface novamente.
 2. Obter acesso administrativo ao app e aos logs da HML. Preparar uma cópia de testes no Sheets com permissão de edição para a conta de serviço e habilitar o modo multiprojeto somente na HML autorizada. Conferir a revisão executada.
 3. Seguir o [roteiro de homologação](validation.md#roteiro-de-homologação). Priorizar o ensaio no Sheets com retorno e reconciliação e a importação interrompida com retomada. Usar as evidências locais já aprovadas como base.

@@ -35,3 +35,7 @@ Permitir que um usuário autenticado organize e execute o fluxo editorial comple
 - Preservar os vínculos históricos. Casos vazios, múltiplos ou indisponíveis que não tenham destino inequívoco exigem tratamento explícito antes da virada.
 - Manter provisoriamente a autorização no nível do aplicativo e respeitar as permissões individuais do Drive. A política definitiva de acesso entre projetos precisa de decisão antes da liberação beta.
 - Manter o Picker no CA6. O cadastro multiprojeto com fontes já disponíveis pode avançar em paralelo.
+
+## Histórico de decisões
+
+Em 15/12/2026, por solicitação da responsável, MP1 e MP2 passam a explicitar a identidade institucional do IPP no app e na demo. Usar “Sistema de Gestão de Conteúdo”, mostrar o nome do projeto ativo, posicionar seleção e criação antes da navegação e apresentar em “Como funciona” o fluxo Projeto → Indicadores → Conteúdos → Revisão → Exportação. Remover referências fixas a um projeto da interface multiprojeto.

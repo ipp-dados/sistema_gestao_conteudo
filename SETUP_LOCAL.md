@@ -101,6 +101,8 @@ Em **APIs e serviços → Biblioteca**, pesquise e ative:
 
 ### Ensaio do fluxo multiprojeto
 
+Na barra lateral, crie ou selecione o projeto antes de navegar. Confira o nome ativo sob o título do sistema. Em Indicadores, cadastre a planilha e selecione-a na barra lateral para trabalhar com os conteúdos, revisar e exportar os aprovados.
+
 Em ambiente local isolado, acrescente `[multiprojeto]` com `habilitado = true` ao `secrets.toml`. Para uma base CSV nova, use `[dev].armazenamento = "csv"` e aponte `arquivo_csv` para um caminho de teste ainda inexistente. O app prepara os arquivos de catálogo irmãos e a base de conteúdos.
 
 Em uma cópia de testes no Sheets, prepare as abas `PROJETOS` (`id_projeto,nome`) e `PLANILHAS_INDICADORES` (`id_planilha_indicadores,id_projeto,nome,referencia_fonte`). Preserve o cabeçalho A:I de `CONTEUDOS` e acrescente `id_planilha_indicadores` em J. Homologue a migração dos registros existentes antes de habilitar o modo em uma base já utilizada. No JSON de importação, use o ID do projeto mostrado na interface de importação.

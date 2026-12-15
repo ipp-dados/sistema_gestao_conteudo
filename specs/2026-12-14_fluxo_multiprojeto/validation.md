@@ -33,6 +33,14 @@ Em 14/12/2026, na revisão que acompanha este registro, **32 testes passaram** e
 
 Conforme relato da equipe, Léo visualizou a demonstração local da nova interface multiprojeto no IPP, com dados fictícios isolados, e manifestou satisfação com a reorganização apresentada. O resultado é um retorno visual positivo sobre a interface. A homologação técnica em HML e o piloto completo de MP7 continuam pendentes.
 
+## Preparação da HML em 15/12/2026
+
+MP1–MP5 aguardam uma rodada integrada. A API Sheets confirmou os três cabeçalhos na base nova e vazia. A responsável confirmou o compartilhamento como Editor com a conta de serviço da HML. O Git confirmou a publicação de `c377033` em `upstream/deploy/hml-google-drive`, com o incremento de `f8cbcd0` sobre `4dd2038`. Revisão em execução, Secrets e acesso efetivo à base ainda sem confirmação.
+
+Na mesma sessão de homologação, seguir o item 3 do roteiro com dados fictícios, recarregar os projetos, verificar formulário obsoleto e retomar um lote interrompido sem duplicatas. Registrar o resultado antes do piloto. MP6 permanece separado para a migração de uma base existente. MP7 começa sem o projeto piloto.
+
+MP1 e MP2, ajuste visual desta revisão sobre `f8cbcd0`. Em 15/12, no Conda `gestao_conteudo`, o AppTest `test_identidade_e_navegacao_multiprojeto` passou em 1,691 s com CSV temporário. Conferiu título, IPP, nome ativo na troca de dois projetos, ordem dos controles e fluxo no app e na demo. Conferir a implantação na rodada integrada.
+
 ## Evidência anterior reutilizável
 
 Na revisão `b939a2d` da associação Drive, o SDD registra 25 testes aprovados na correção de autorização, HML parcial em CA4 e CA5 e testes locais do CA8. A exportação em HML confirmou cópias idênticas, nove colunas, filtragem dos aprovados e preservação das referências legada e Drive. Esses resultados são a base de regressão.
