@@ -31,6 +31,15 @@ Use esta Skill em conjunto com o `AGENTS.md`. Os caminhos abaixo são relativos 
 - **Python e dependências.** Identifique o interpretador usado e o tipo de ambiente, como Conda ou venv. Compare `requirements.txt` e `specs/tech-stack.md` com as versões instaladas e use `pip check` quando pertinente. Para avaliar reprodutibilidade, registre sistema operacional, versão completa de Python, manifesto, versões resolvidas e ajustes aplicados pelo provedor.
 - **Implantação.** Distinga desenvolvimento local, HML e PROD. Compare HEAD, referência remota, coordenadas de implantação e evidências do runtime. Use logs sanitizados para identificar o evento, a versão do Python, o manifesto, o instalador e as versões efetivas disponíveis. Registre como desconhecido o SHA que os logs não comprovarem. Associe cada evidência à sua data e ao ambiente correspondente.
 
+## Recuperar acesso administrativo ao Streamlit Cloud
+
+Se o painel ou as configurações da HML não aparecerem para uma conta com permissão de escrita, confira a conta GitHub vinculada e o workspace. Em 15/12/2026, a limpeza dos dados de navegação do Streamlit permitiu recuperar o acesso no IPP.
+
+1. Salve o trabalho em andamento e feche as abas do Streamlit. A limpeza encerra sessões locais.
+2. Nas configurações de privacidade do navegador, procure os dados dos sites do Streamlit usados pelo painel e pela HML. Limpe apenas os cookies, o armazenamento local e o cache desses sites. Preserve os dados dos demais sites e as senhas salvas.
+3. Entre novamente no Streamlit Cloud com a conta autorizada. No workspace `waleskamarques-eng`, identifique o app da branch `deploy/hml-google-drive` com entrada `app.py`. Confirme que consegue abrir as configurações e os logs sem expor Secrets.
+4. Se o acesso continuar indisponível, solicite ao proprietário a conferência das permissões da conta no repositório da HML. A limpeza da sessão não concede permissões.
+
 ## Validar e encerrar
 
 - Prefira os testes existentes com `unittest`, `AppTest`, APIs simuladas e CSV temporário quando cobrirem o cenário. Reserve a homologação manual para os critérios que exigem navegador ou integrações reais. Use dados fictícios e o ambiente autorizado. Trate comandos de gravação em planilha como operações com efeito externo.

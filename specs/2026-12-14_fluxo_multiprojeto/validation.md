@@ -35,11 +35,17 @@ Conforme relato da equipe, Léo visualizou a demonstração local da nova interf
 
 ## Preparação da HML em 15/12/2026
 
-MP1–MP5 aguardam uma rodada integrada. A API Sheets confirmou os três cabeçalhos na base nova e vazia. A responsável confirmou o compartilhamento como Editor com a conta de serviço da HML. O Git confirmou a publicação de `c377033` em `upstream/deploy/hml-google-drive`, com o incremento de `f8cbcd0` sobre `4dd2038`. Revisão em execução, Secrets e acesso efetivo à base ainda sem confirmação.
+MP1–MP5 aguardam uma rodada integrada. A API Sheets confirmou os três cabeçalhos na base nova e vazia. A responsável confirmou o compartilhamento como Editor com a conta de serviço da HML. O Git confirmou a publicação de `c377033` em `upstream/deploy/hml-google-drive`, com o incremento de `f8cbcd0` sobre `4dd2038`.
 
 Na mesma sessão de homologação, seguir o item 3 do roteiro com dados fictícios, recarregar os projetos, verificar formulário obsoleto e retomar um lote interrompido sem duplicatas. Registrar o resultado antes do piloto. MP6 permanece separado para a migração de uma base existente. MP7 começa sem o projeto piloto.
 
 MP1 e MP2, ajuste visual desta revisão sobre `f8cbcd0`. Em 15/12, no Conda `gestao_conteudo`, o AppTest `test_identidade_e_navegacao_multiprojeto` passou em 1,691 s com CSV temporário. Conferiu título, IPP, nome ativo na troca de dois projetos, ordem dos controles e fluxo no app e na demo. Conferir a implantação na rodada integrada.
+
+## Encerramento de 15/12/2026 no IPP
+
+Segundo a responsável, a limpeza dos dados de navegação do Streamlit recuperou o acesso administrativo ao Streamlit Cloud. Na HML, os Secrets foram configurados para apontar `[sheets].spreadsheet_id` para a nova base isolada e habilitar `[multiprojeto].habilitado`. A responsável confirmou a conexão com a planilha. O procedimento de recuperação consta na [skill do projeto](../../.agents/skills/gestao-conteudo-ipp/SKILL.md).
+
+O Git confirmou a publicação da identidade institucional do IPP na branch de trabalho (`8d974b2`) e na HML (`4700a99`). O SHA em execução no Streamlit permanece sem comprovação por logs. A HML fica disponível para a rodada integrada de MP1–MP5. O projeto piloto permanece reservado para criação por Léo. Produção preservada.
 
 ## Evidência anterior reutilizável
 
