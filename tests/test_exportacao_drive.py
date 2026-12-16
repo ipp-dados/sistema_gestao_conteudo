@@ -46,11 +46,13 @@ class TesteExportacaoDrive(TestCase):
 
     def abrir_exportacao(self):
         app = self.iniciar_app()
-        app.radio[0].set_value("Exportação CSV").run()
+        app.radio[0].set_value("Exportação de conteúdos").run()
         self.assertFalse(app.exception)
         return app
 
     def clicar_envio(self, app):
+        self.assertTrue(app.button(key="enviar_csv_drive").disabled)
+        app.checkbox[0].check().run()
         app.button(key="enviar_csv_drive").click().run()
         self.assertFalse(app.exception)
 
@@ -71,6 +73,17 @@ class TesteExportacaoDrive(TestCase):
         self.criar.assert_called_once()
         self.clicar_envio(app)
         self.assertEqual(self.criar.call_count, 2)
+
+    def teste_exportacao_sem_selecao_e_retomada(self):
+        app = self.abrir_exportacao()
+        self.assertTrue(app.button(key="enviar_csv_drive").disabled)
+        next(x for x in app.button if x.label == "Limpar seleção").click().run()
+        self.assertFalse(app.get("download_button"))
+        self.assertFalse(app.checkbox)
+        next(x for x in app.button if x.label == "Selecionar todos os aprovados").click().run()
+        self.assertTrue(app.get("download_button"))
+        self.assertFalse(app.checkbox[0].value)
+        self.criar.assert_not_called()
 
     def teste_sem_aprovados(self):
         self.registros.return_value = [RASCUNHO]
@@ -118,7 +131,7 @@ class TesteExportacaoDrive(TestCase):
 
     def teste_falhas_preservam_download_sem_expor_erro_bruto(self):
         respostas = [
-            (HttpError(SimpleNamespace(status=403, reason="Forbidden"), b"token-ficticio"), "autorização"),
+            (HttpError(SimpleNamespace(status=403, reason="Forbidden"), b"token-ficticio"), "permissão"),
             (TimeoutError("token-ficticio"), "confirmar o envio"),
             (RefreshError("token-ficticio"), "Entre novamente"),
             (HttpError(SimpleNamespace(status=429, reason="limite"), b""), "limite"),
@@ -136,7 +149,7 @@ class TesteExportacaoDrive(TestCase):
                 self.assertNotIn("token-ficticio", app.error[0].value)
                 self.assertTrue(app.get("download_button"))
                 self.assertEqual(
-                    any(botao.label == "Entrar novamente com o Google" for botao in app.sidebar.button),
+                    any(botao.label == "Reconectar ao Drive" for botao in app.sidebar.button),
                     isinstance(erro, RefreshError),
                 )
 

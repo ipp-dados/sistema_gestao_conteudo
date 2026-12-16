@@ -38,4 +38,14 @@ Permitir que um usuário autenticado organize e execute o fluxo editorial comple
 
 ## Histórico de decisões
 
+Em 16/12/2026, por solicitação da responsável durante a HML, detalhar MP3 na página Revisões. Contar os três status no contexto ativo, pesquisar e selecionar individualmente itens em revisão, consultar o CSV e editar título, descrição e texto analítico. Salvar em revisão, aprovar ou devolver a rascunho com proteção contra edição concorrente. Sem campo de observações no esquema atual, oferecer anotações apenas na sessão, com aviso explícito. Preservar MP5.
+
 Em 15/12/2026, por solicitação da responsável, MP1 e MP2 passam a explicitar a identidade institucional do IPP no app e na demo. Usar “Sistema de Gestão de Conteúdo”, mostrar o nome do projeto ativo, posicionar seleção e criação antes da navegação e apresentar em “Como funciona” o fluxo Projeto → Indicadores → Conteúdos → Revisão → Exportação. Remover referências fixas a um projeto da interface multiprojeto.
+
+## Importação em lote em 16/12/2026
+
+MP4 ampliado a pedido da responsável em 16/12. Importação de conteúdos aceita arquivo ou texto, oferece modelo contextual, classifica cada item, permite selecionar válidos e escolher Rascunho ou Em revisão, mostra prévia e resultado por lote. Preservar retomada e nove colunas da exportação. Após cadastro bem-sucedido limpar campos e ativar a nova planilha.
+
+## Usabilidade do beta de 17/12/2026
+
+Ampliação de MP1–MP5 autorizada pela responsável para 17/12/2026. Usar português do Brasil, datas de São Paulo, números locais e nomes legíveis. Orientar criação, seleção e próximos passos. Distinguir cadastro, consulta e edição. Identificar CSVs sem alterar referências. Simplificar a importação. Abrir resultados de revisão diretamente, com ações explícitas e notas temporárias. Em Exportação de conteúdos permitir todos ou parte dos aprovados do contexto, mostrar quantidade e prévia amigável, baixar e confirmar o envio ao Drive com link. Manter as nove colunas, permissões, concorrência e isolamento. MP7 permanece reservado ao Léo.

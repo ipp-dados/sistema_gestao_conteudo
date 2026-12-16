@@ -73,8 +73,8 @@ class TesteClienteCSVDrive(TestCase):
             (conexao_drive.TokenDriveIndisponivel("segredo"), "novamente"),
             (RefreshError("segredo"), "novamente"),
             (HttpError(SimpleNamespace(status=401, reason="segredo"), b"segredo"), "novamente"),
-            (HttpError(SimpleNamespace(status=403, reason="segredo"), b"segredo"), "indisponível"),
-            (HttpError(SimpleNamespace(status=404, reason="segredo"), b"segredo"), "indisponível"),
+            (HttpError(SimpleNamespace(status=403, reason="segredo"), b"segredo"), "permissão"),
+            (HttpError(SimpleNamespace(status=404, reason="segredo"), b"segredo"), "não foi encontrado"),
             (TimeoutError("segredo"), "Tente novamente"),
         ]
         for falha, mensagem in falhas:
@@ -158,7 +158,7 @@ class TesteInterfaceCSVDrive(TestCase):
         self.assertTrue(any("valor" in tabela.value.columns for tabela in app.dataframe))
         self.cadastrar.assert_not_called()
         for campo in app.text_input:
-            if campo.label in ("ID do projeto", "ID do conteúdo", "Título"):
+            if campo.label in ("ID do projeto", "Código do conteúdo", "Título"):
                 campo.set_value("teste")
         for campo in app.text_area:
             if campo.label in ("Descrição", "Origem do texto"):
@@ -234,9 +234,10 @@ class TesteInterfaceCSVDrive(TestCase):
         download = self.simular("streamlit.download_button")
         enviar = self.simular("conexao_drive.enviar_csv_drive",
                               return_value="https://drive.google.com/open?id=exportado")
-        app = self.abrir("Exportação CSV")
+        app = self.abrir("Exportação de conteúdos")
         dados = download.call_args.kwargs["data"]
         self.assertIn(REFERENCIA.encode(), dados)
+        app.checkbox[0].check().run()
         self.clicar(app, "Enviar ao Google Drive")
         enviar.assert_called_once_with(dados)
         self.listar.assert_not_called()

@@ -3,6 +3,8 @@
 
 ## 1. Apresentação
 
+Em **Revisões**, confira os totais do contexto ativo e pesquise um conteúdo em revisão. Uma busca com um único resultado abre o formulário automaticamente. Se houver vários, use **Abrir** no item desejado para editar título, descrição e texto analítico. **Consultar CSV** exibe uma prévia sem gravar. **Salvar em revisão**, **Aprovar** e **Voltar para Rascunho** gravam as edições e o status escolhido. Salve antes de trocar de item ou contexto. As observações são privadas da sessão e se perdem ao encerrá-la. Não entram no Sheets nem na exportação.
+
 O Sistema de Gestão de Conteúdo é um protótipo desenvolvido em Python, com interface construída em Streamlit e integração com o Google Sheets, para apoiar a organização, o cadastro, a edição e a revisão de conteúdos relacionados ao projeto Primeira Infância, no Instituto Municipal de Urbanismo Pereira Passos (IPP).
 
 A aplicação foi concebida para centralizar informações que precisam ser consultadas e atualizadas durante a elaboração de análises, textos e indicadores. Seu desenvolvimento busca reduzir a dispersão de registros, facilitar o acompanhamento das revisões e manter uma estrutura padronizada para os conteúdos.
@@ -272,7 +274,11 @@ O exemplo demonstra o formato esperado. O campo `fonte_texto` está vazio no mod
 
 ### 7.2. Etapas de validação
 
-Ao receber um arquivo JSON, o sistema:
+Em **Importação de conteúdos**, escolha o projeto e a planilha na barra lateral e baixe o modelo do destino. Substitua o exemplo e envie um arquivo UTF-8 ou cole o JSON. O campo opcional `projeto.id_planilha_indicadores` precisa corresponder ao destino. Preencha título, descrição, ID e origem. O campo `texto` pode ser vazio. Em `arquivos_dados`, mantenha a referência do modelo ou use `[]` para herdar o CSV ativo.
+
+Confira os motivos de rejeição por item. Todas as ocorrências repetidas de um ID ficam fora da seleção. Remova os itens que não deseja gravar ou selecione todos os válidos. Escolha **Rascunho** (padrão) ou **Em revisão** para o lote, independentemente do status informado no arquivo. Revise a prévia antes de confirmar.
+
+Ao receber o JSON, o sistema
 
 1. Verifica se o arquivo pode ser interpretado como JSON.
 2. Confere a estrutura do projeto e a presença dos campos obrigatórios.
@@ -305,11 +311,11 @@ Antes da gravação, o sistema consulta novamente os registros existentes para r
 
 Após a validação e a confirmação do usuário, os novos registros são preparados para a estrutura utilizada pelo Google Sheets.
 
-Os nomes dos arquivos informados em `arquivos_dados` são reunidos no campo `csv_associado`.
+No modo multiprojeto, cada registro recebe a planilha e o CSV do destino. No modo legado, os nomes de `arquivos_dados` são reunidos em `csv_associado`.
 
 O sistema adiciona os registros novos, sem substituir deliberadamente os conteúdos já existentes.
 
-A gravação é realizada registro a registro, sem transação única para todo o lote. Caso ocorra uma falha durante a operação, parte dos conteúdos poderá já ter sido gravada. Nessa situação, é necessário conferir a planilha antes de repetir a importação.
+A gravação é realizada registro a registro, sem transação única para todo o lote. Caso ocorra uma falha durante a operação, parte dos conteúdos poderá já ter sido gravada. Confira os IDs confirmados e a planilha. Retome o mesmo lote selecionando apenas os pendentes e confirme novamente.
 
 ### 7.5. Testes realizados
 
@@ -553,3 +559,13 @@ Em 04/11/2026, foram realizados testes funcionais no ambiente do IPP, incluindo:
 O MVP utiliza uma planilha de testes e ainda não possui autenticação própria de usuários, histórico completo de revisões ou infraestrutura de produção.
 
 A próxima etapa será apresentar o protótipo à equipe, coletar observações e definir os requisitos para sua evolução.
+
+## Exportação de conteúdos
+
+Confira o projeto e a planilha ativos. Em **Exportação de conteúdos**, remova itens da seleção inicial ou use **Limpar seleção** para escolher individualmente. **Selecionar todos os aprovados** recompõe a lista. A prévia usa títulos legíveis e horário de São Paulo. O CSV conserva os nove campos originais, as referências e os horários armazenados. Para enviar uma cópia ao Meu Drive, confira a quantidade, marque a confirmação e clique em **Enviar ao Google Drive**. O link aparece após o envio. O download local independe da autorização do Drive.
+
+Os rótulos do aplicativo estão em português. Partes internas dos controles nativos do Streamlit, como o botão de procurar arquivos, a área de arrastar e soltar, mensagens de limite e menus da tabela, podem aparecer em inglês. A interface usa os parâmetros públicos dos componentes, sem substituição de textos internos por scripts ou CSS.
+
+## Reconexão ao Google Drive
+
+Se a autorização falhar, salve as alterações pendentes, use **Reconectar ao Drive** na barra lateral e selecione **Entrar com Google**. Essa ação encerra a sessão do sistema. Se o Drive negar permissão, confira a conta e o acesso ao recurso. Uma falha de consulta preserva os vínculos existentes. O download dos aprovados continua disponível na página de exportação.

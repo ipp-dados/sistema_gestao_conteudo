@@ -106,6 +106,7 @@ class TesteMultiprojeto(TestCase):
         for nome in ("Primeiro", "Segundo"):
             next(campo for campo in app.text_input if campo.label == "Nome do novo projeto").set_value(nome)
             next(botao for botao in app.button if botao.label == "Criar projeto").click().run()
+            self.assertEqual(app.text_input(key="nome_novo_projeto").value, "")
             self.assertFalse(app.exception)
 
         primeiro, segundo = [item["id_projeto"] for item in listar_projetos()]
@@ -116,10 +117,12 @@ class TesteMultiprojeto(TestCase):
         next(botao for botao in app.button if botao.label == "Cadastrar planilha").click().run()
         self.assertFalse(app.exception)
         planilha, = listar_planilhas_indicadores(primeiro)
-        app.sidebar.selectbox(key="planilha_contexto").select(planilha[COLUNA_PLANILHA]).run()
+        self.assertEqual(app.sidebar.selectbox(key="planilha_contexto").value, planilha[COLUNA_PLANILHA])
+        self.assertEqual(app.text_input(key=f"nome_planilha_{primeiro}").value, "")
+        self.assertIsNone(app.selectbox(key=f"fonte_planilha_{primeiro}").value)
         app.radio[0].set_value("Conteúdos").run()
         for rotulo, valor in (
-            ("ID do conteúdo", "c1"), ("Título", "Título"),
+            ("Código do conteúdo", "c1"), ("Título", "Título"),
             ("Descrição", "Descrição"), ("Origem do texto", "Fonte"),
         ):
             next(campo for campo in [*app.text_input, *app.text_area] if campo.label == rotulo).set_value(valor)
@@ -169,7 +172,7 @@ class TesteMultiprojeto(TestCase):
         app = AppTest.from_string(codigo, default_timeout=15).run()
         app.sidebar.selectbox(key="projeto_contexto").select(identificador).run()
         app.sidebar.selectbox(key="planilha_contexto").select(planilha_a[COLUNA_PLANILHA]).run()
-        app.radio[0].set_value("Exportação CSV").run()
+        app.radio[0].set_value("Exportação de conteúdos").run()
         self.assertFalse(app.exception)
         csv = download.call_args.kwargs["data"].decode("utf-8-sig")
         self.assertEqual(len(csv.splitlines()), 2)
@@ -177,6 +180,19 @@ class TesteMultiprojeto(TestCase):
         self.assertIn("Aprovado da planilha A", csv)
         self.assertNotIn(COLUNA_PLANILHA, csv)
         envio.assert_not_called()
+        cadastrar_conteudo({
+            "id_projeto": identificador, "id_conteudo": "extra", "titulo": "Outro aprovado",
+            "status": "Aprovado", COLUNA_PLANILHA: planilha_a[COLUNA_PLANILHA],
+        })
+        app.run()
+        next(b for b in app.button if b.label == "Selecionar todos os aprovados").click().run()
+        self.assertIn(b"Outro aprovado", download.call_args.kwargs["data"])
+        app.checkbox[0].check().run()
+        app.multiselect[0].unselect((identificador, "extra")).run()
+        self.assertFalse(app.checkbox[0].value)
+        self.assertEqual(download.call_args.kwargs["data"], csv.encode("utf-8-sig"))
+        self.assertEqual(csv.splitlines()[0].split(","), COLUNAS)
+        app.checkbox[0].check().run()
         next(botao for botao in app.button if botao.label == "Enviar ao Google Drive").click().run()
         self.assertFalse(app.exception)
         envio.assert_called_once_with(csv.encode("utf-8-sig"))
@@ -218,24 +234,25 @@ class TesteMultiprojeto(TestCase):
         app = AppTest.from_file(str(DEMO), default_timeout=15).run()
         app.sidebar.selectbox(key="projeto_contexto").select(primeiro).run()
         app.sidebar.selectbox(key="planilha_contexto").select(planilha[COLUNA_PLANILHA]).run()
-        app.radio[0].set_value("Importação JSON").run()
+        app.radio[0].set_value("Importação de conteúdos").run()
         self.assertFalse(app.exception)
         self.assertTrue(any("diverge" in erro.value for erro in app.error))
         self.assertEqual(listar_conteudos(), [])
         dados["projeto"]["id_projeto"] = primeiro
         app.run()
         self.assertEqual(listar_conteudos(), [])
+        next(x for x in app.selectbox if x.label == "Situação inicial").select("Em revisão").run()
         app.checkbox[0].check().run()
         next(botao for botao in app.button if botao.label == "Importar conteúdos novos").click().run()
         self.assertFalse(app.exception)
         registro, = listar_conteudos()
         self.assertEqual(registro[COLUNA_PLANILHA], planilha[COLUNA_PLANILHA])
-        app.radio[0].set_value("Revisões").run()
-        self.assertEqual(app.dataframe[0].value["titulo"].tolist(), ["Importado"])
+        app.sidebar.radio[0].set_value("Revisões").run()
+        self.assertTrue(any(b.label.startswith("Abrir · json-1 · Importado") for b in app.button))
         app.sidebar.selectbox(key="projeto_contexto").select(segundo).run()
         app.sidebar.selectbox(key="planilha_contexto").select(outra[COLUNA_PLANILHA]).run()
         self.assertFalse(app.exception)
-        self.assertFalse(app.dataframe)
+        self.assertFalse(any(b.label.startswith("Abrir ·") for b in app.button))
         app.sidebar.selectbox(key="projeto_contexto").select(primeiro).run()
         app.sidebar.selectbox(key="planilha_contexto").select(planilha[COLUNA_PLANILHA]).run()
         app.radio[0].set_value("Conteúdos").run()
@@ -243,8 +260,147 @@ class TesteMultiprojeto(TestCase):
         next(botao for botao in app.button if botao.label == "Atualizar conteúdo").click().run()
         self.assertFalse(app.exception)
         self.assertEqual(listar_conteudos()[0]["status"], "Aprovado")
-        app.radio[0].set_value("Exportação CSV").run()
+        app.radio[0].set_value("Exportação de conteúdos").run()
         self.assertEqual(app.dataframe[0].value["titulo"].tolist(), ["Importado"])
+
+    def test_revisao_editorial(self):
+        cadastrar_projeto("Teste")
+        projeto = listar_projetos()[0]["id_projeto"]
+        for nome in ("A", "B"):
+            cadastrar_planilha_indicadores(projeto, nome, "dados.csv")
+        a, b = [p[COLUNA_PLANILHA] for p in listar_planilhas_indicadores(projeto)]
+        for nome, planilha in (("Um", a), ("Dois", a), ("Outro", b)):
+            cadastrar_conteudo(dict(id_projeto=projeto, id_conteudo=nome,
+                titulo=nome, descricao="Descrição", texto="Texto", fonte_texto="Fonte",
+                status="Em revisão", id_planilha_indicadores=planilha))
+        ler = self.enterContext(patch("revisao_editorial.ler_csv",
+                                     return_value=pd.DataFrame({"valor": [42]})))
+        app = AppTest.from_file(str(DEMO), default_timeout=15).run()
+        app.sidebar.selectbox(key="projeto_contexto").select(projeto).run()
+        app.sidebar.selectbox(key="planilha_contexto").select(a).run()
+        app.radio[0].set_value("Revisões").run()
+
+        def clicar(rotulo):
+            next(x for x in app.button if x.label == rotulo).click().run()
+            self.assertFalse(app.exception)
+
+        def abrir(nome):
+            clicar(next(x.label for x in app.button if x.label.startswith(f"Abrir · {nome} ·")))
+
+        self.assertEqual([m.value for m in app.metric], ["0", "2", "0"])
+        app.text_input[0].set_value("UM").run()
+        self.assertEqual(app.text_input[1].value, "Um")
+        self.assertTrue(any(x.label == "Aprovar" for x in app.button))
+        app.text_input[0].set_value("").run()
+        abrir("Um")
+        app.text_input[1].set_value("Novo")
+        app.text_area[0].set_value("Resumo")
+        app.text_area[1].set_value("Análise")
+        app.text_area[2].set_value("Nota privada")
+        clicar("Consultar CSV")
+        ler.assert_called_once_with("dados.csv")
+        self.assertEqual(listar_conteudos()[0]["titulo"], "Um")
+        clicar("Salvar em revisão")
+        item = listar_conteudos()[0]
+        self.assertEqual([item[k] for k in ("titulo", "descricao", "texto", "status",
+                         "fonte_texto", "csv_associado")],
+                         ["Novo", "Resumo", "Análise", "Em revisão", "Fonte", "dados.csv"])
+        self.assertNotIn("Nota privada", str(item))
+        abrir("Dois")
+        self.assertEqual(app.text_area[2].value, "")
+        clicar("Voltar para Rascunho")
+        abrir("Um")
+        self.assertEqual(app.text_area[2].value, "Nota privada")
+        clicar("Aprovar")
+        self.assertEqual([m.value for m in app.metric], ["1", "0", "1"])
+        self.assertEqual([r["status"] for r in listar_conteudos()],
+                         ["Aprovado", "Rascunho", "Em revisão"])
+        app.radio[0].set_value("Exportação de conteúdos").run()
+        self.assertNotIn("id_projeto", app.dataframe[0].value.columns)
+        self.assertEqual(app.dataframe[0].value["titulo"].tolist(), ["Novo"])
+
+    def test_estado_drive_indicadores(self):
+        from google.auth.exceptions import RefreshError
+        from googleapiclient.errors import HttpError
+        from types import SimpleNamespace
+
+        cadastrar_projeto("Indicadores")
+        projeto = listar_projetos()[0]["id_projeto"]
+        cadastrar_planilha_indicadores(projeto, "Dados", "drive:teste")
+        planilha = listar_planilhas_indicadores(projeto)[0]
+        self.enterContext(patch("leitor_csv.listar_csvs", return_value=[]))
+        api = self.enterContext(patch("conexao_drive.build"))
+        listar = api.return_value.files.return_value.list.return_value.execute
+        usuario = Mock(is_logged_in=True, tokens={"access": "ficticio"})
+        usuario.get.return_value = "beta@example.com"
+        self.enterContext(patch.object(st, "user", usuario))
+        ler = self.enterContext(patch("conexao_drive.ler_csv_drive",
+            return_value=("indicadores.csv", pd.DataFrame({"valor": [42]}))))
+        codigo, n = subn(r"(?ms)^USUARIOS_AUTORIZADOS = \{.*?^\}",
+                         'USUARIOS_AUTORIZADOS = {"beta@example.com"}',
+                         DEMO.with_name("app.py").read_text(encoding="utf-8"))
+        self.assertEqual(n, 1)
+        app = AppTest.from_string(codigo, default_timeout=15).run()
+        app.sidebar.selectbox(key="projeto_contexto").select(projeto).run()
+        app.sidebar.selectbox(key="planilha_contexto").select(planilha[COLUNA_PLANILHA]).run()
+        for erro, texto, reconectar in (
+            (RefreshError("segredo"), "Entre novamente", True),
+            (HttpError(SimpleNamespace(status=403, reason="Forbidden"), b""), "permissão", False),
+        ):
+            listar.side_effect = erro
+            listar.reset_mock()
+            app.radio[0].set_value("Indicadores").run()
+            self.assertFalse(app.exception)
+            listar.assert_called_once()
+            ler.assert_not_called()
+            self.assertEqual(len(app.warning), 1)
+            self.assertIn(texto, app.warning[0].value)
+            self.assertFalse(any("Nenhum CSV" in x.value for x in app.info))
+            self.assertEqual(any(x.label == "Reconectar ao Drive" for x in app.sidebar.button), reconectar)
+            self.assertEqual(listar_planilhas_indicadores(projeto)[0], planilha)
+        listar.side_effect = None
+        listar.return_value = {"files": []}
+        app.run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any("Nenhum CSV" in x.value for x in app.info))
+        ler.assert_called_once_with("drive:teste")
+
+    def test_revisao_editorial_drive_e_concorrencia(self):
+        cadastrar_projeto("Revisores")
+        projeto = listar_projetos()[0]["id_projeto"]
+        for nome in ("A", "B"):
+            cadastrar_planilha_indicadores(projeto, nome, "drive:teste" + nome)
+        a, b = [p[COLUNA_PLANILHA] for p in listar_planilhas_indicadores(projeto)]
+        for nome, planilha in (("Um", a), ("Outro", b)):
+            cadastrar_conteudo(dict(id_projeto=projeto, id_conteudo=nome, titulo=nome,
+                descricao="Descrição", status="Em revisão", id_planilha_indicadores=planilha))
+        usuario = Mock(is_logged_in=True, tokens={"access": "ficticio"})
+        usuario.get.return_value = "beta@example.com"
+        self.enterContext(patch.object(st, "user", usuario))
+        ler = self.enterContext(patch("conexao_drive.ler_csv_drive",
+            return_value=("indicadores.csv", pd.DataFrame({"valor": [42]}))))
+        codigo, n = subn(r"(?ms)^USUARIOS_AUTORIZADOS = \{.*?^\}",
+                         'USUARIOS_AUTORIZADOS = {"beta@example.com"}',
+                         DEMO.with_name("app.py").read_text(encoding="utf-8"))
+        self.assertEqual(n, 1)
+        app = AppTest.from_string(codigo, default_timeout=15).run()
+        app.sidebar.selectbox(key="projeto_contexto").select(projeto).run()
+        app.sidebar.selectbox(key="planilha_contexto").select(a).run()
+        app.radio[0].set_value("Revisões").run()
+        next(x for x in app.button if x.label.startswith("Abrir · Um ·")).click().run()
+        next(x for x in app.button if x.label == "Consultar CSV").click().run()
+        ler.assert_called_once_with("drive:testeA")
+        original = listar_conteudos()[0]
+        atualizar_conteudo(dict(original, descricao="Edição externa"), original)
+        next(x for x in app.button if x.label == "Aprovar").click().run()
+        self.assertTrue(any("alterado desde" in e.value for e in app.error))
+        self.assertEqual(listar_conteudos()[0]["descricao"], "Edição externa")
+        next(x for x in app.button if x.label == "Aprovar").click()
+        app.sidebar.selectbox(key="planilha_contexto").select(b).run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any(x.label.startswith("Abrir · Outro ·") for x in app.button))
+        self.assertFalse(any(x.label == "Aprovar" for x in app.button))
+        self.assertEqual([r["status"] for r in listar_conteudos()], ["Em revisão"] * 2)
 
     def test_ensaio_de_migracao_preserva_a_i_e_permite_retorno(self):
         referencias = ("", "a.csv;b.csv", "drive:disponivel", "drive:indisponivel")
