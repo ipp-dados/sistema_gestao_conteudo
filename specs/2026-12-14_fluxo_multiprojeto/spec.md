@@ -1,6 +1,6 @@
 # Fluxo editorial por projeto e planilha de indicadores
 
-**Situação:** aprovada como base para implementação incremental. Origem: reunião com Léo em 14/12/2026.
+**Situação:** beta aprovado em 17/12/2026 para piloto na HML. Origem: reunião com Léo em 14/12/2026.
 
 ## Objetivo
 
@@ -38,13 +38,15 @@ Permitir que um usuário autenticado organize e execute o fluxo editorial comple
 
 ## Histórico de decisões
 
+Em 17/12/2026, após a homologação com duas contas, a responsável aprovou a liberação do beta na HML com limitação temporária de CA7. A consulta externa do CSV original no Drive é aceita no piloto quando a prévia falhar. Preservar o vínculo e as permissões individuais. Manter `drive.file` e o adiamento de CA6. A leitura dentro do app continua pendente para concluir CA7.
+
 Em 17/12/2026, a responsável aprovou a emenda 4.3 e a substituição da lista fixa e da exceção temporária da HML antes do beta.
 
 - AC1. Exigir login Google e comparar e-mails sem espaços externos e sem distinção de caixa. Manter as permissões individuais do Drive.
 - AC2. Negar acesso antes de consultar dados se faltar identidade, se a conta estiver fora da lista ou se a lista estiver ausente, vazia ou contiver qualquer entrada inválida. Aplicar também ao bypass local.
 - AC3. Permitir inclusão e remoção em Secrets sem editar código. Migrar todas as contas antes da publicação, sem exceção temporária no novo app.
 
-Decisões aprovadas pela responsável em 17/12/2026. Usuários autorizados podem consultar e editar todos os projetos, respeitando as permissões individuais do Drive. Google Picker (CA6) adiado para depois do beta. CA7 permanece no escopo.
+Decisões aprovadas pela responsável em 17/12/2026. Usuários autorizados podem consultar e editar todos os projetos, respeitando as permissões individuais do Drive. Google Picker (CA6) adiado para depois do beta. CA7 segue como critério de colaboração, com a exceção temporária abaixo.
 
 Em 16/12/2026, por solicitação da responsável durante a HML, detalhar MP3 na página Revisões. Contar os três status no contexto ativo, pesquisar e selecionar individualmente itens em revisão, consultar o CSV e editar título, descrição e texto analítico. Salvar em revisão, aprovar ou devolver a rascunho com proteção contra edição concorrente. Sem campo de observações no esquema atual, oferecer anotações apenas na sessão, com aviso explícito. Preservar MP5.
 

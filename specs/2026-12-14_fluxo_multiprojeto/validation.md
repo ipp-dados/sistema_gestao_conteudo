@@ -1,6 +1,6 @@
 # Validação do fluxo editorial multiprojeto
 
-**Situação:** primeiro incremento validado localmente. Migração de uma base existente, homologação e piloto pendentes.
+**Situação em 17/12/2026.** Beta liberado para piloto na HML com limitação de CA7. Ver [parecer final](#parecer-final-do-beta) e [notas de lançamento](notas-beta.md).
 
 | Critério | Cenário e evidência a registrar | Estado |
 |---|---|---|
@@ -135,7 +135,7 @@ As [decisões aprovadas](spec.md#histórico-de-decisões) resolvem as duas quest
 
 Reaproveitar CA1–CA3, [exportação e referências de 14/12](../2026-12-01_associacao_csv_drive/validation.md#ca5-em-14122026), conexão à base isolada de 15/12 e testes locais de 16/12, inclusive retomada sem duplicação. Sem nova comparação de bytes ou falha induzida no lote.
 
-Rodada pendente na HML com dados fictícios e um editor por vez. Registrar data, papel da conta, contexto, revisão se comprovada e resultado. Conferir idioma e cortes durante o percurso.
+Roteiro original da rodada na HML com dados fictícios e um editor por vez. Registrar data, papel da conta, contexto, revisão se comprovada e resultado. Conferir idioma e cortes durante o percurso.
 
 1. [ ] Verificar implantação no Cloud, telas atualizadas e disponibilidade de duas contas Google autorizadas.
 2. [ ] Criar projetos A e B, recarregar e cadastrar duas planilhas em A e uma em B. Conferir filtro e limpeza da seleção na troca. Associar um CSV aos dois projetos e conferir o filtro de Indicadores (MP1, MP2, CA8).
@@ -151,3 +151,26 @@ MP6 fica para a migração de base existente. Reservar MP7 e o cadastro da Funda
 AC1–AC3. Windows, .venv Python 3.12.10, árvore sobre a35f9af. AppTest com usuário, Secrets, repositório e Drive simulados. Quatro testes test_acesso_ em test_exportacao_drive.py passaram após corrigir o quantificador do domínio que rejeitava endereço válido na primeira execução. Cobertura de login obrigatório, normalização, remoção na execução seguinte, identidade ausente, bypass fora da lista, configuração ausente, vazia, malformada ou mista e rejeição da antiga exceção.
 
 Revisão de segurança local. A lista inteira é validada antes do acesso aos dados, sem cache, credenciais no modelo ou divulgação da lista. Login Google e permissões do Drive preservados. A única diferença de execução em relação a 78713a4 está na autorização de app.py. AC3 na HML aguarda confirmação da configuração completa, publicação e verificação das contas na etapa 1. Produção fora do escopo.
+
+## Segunda conta na HML em 17/12/2026
+
+AC3. A responsável confirmou a lista com três usuários e o Git confirmou a publicação de 74a9f9f. A segunda conta entrou e editou conteúdo. O SHA do processo e o acesso das três contas não foram verificados independentemente.
+
+CA4 atendido no cenário relatado. A edição preservou o vínculo original sem acesso ao CSV. CA7 pendente. Mesmo após compartilhar, localizar em Compartilhados comigo e entrar novamente, a segunda conta não conseguiu ler o CSV pelo app.
+
+Inspeção de 74a9f9f, sem repetir testes. A leitura por ID independe da presença na lista e usa o token da sessão, sem cache de arquivos entre execuções. O aviso de arquivo inacessível corresponde a 404. O modelo usa drive.file, que exige autorização por arquivo para o app. Hipótese provável, sem confirmação do escopo efetivo ou do motivo da API. Comparar o ID original com o compartilhado e consultar o log sanitizado já gerado na operação de leitura. Conferir também a origem caso esteja em drive compartilhado. [Escopos](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) e [erros da API](https://developers.google.com/workspace/drive/api/guides/handle-errors).
+
+CA6 segue adiado. Consultar o original diretamente no Drive preserva o vínculo, conforme decisão registrada a seguir.
+
+## Parecer final do beta
+
+Em 17/12/2026, a responsável autorizou o piloto na base nova da HML com limitação temporária de CA7. Nenhum impedimento confirmado para esse uso. A aprovação não encerra a validação integral, a migração ou a promoção a produção.
+
+| Evidência | Resultado e limite |
+|---|---|
+| Git e configuração | Branch de trabalho em `eeb0c22` antes da consolidação documental. HML remota confirmada em `74a9f9f`. A responsável confirmou três contas configuradas. O SHA do processo Cloud não foi comprovado por logs. |
+| Sessão Google da segunda conta, relato da responsável | Entrada e edição confirmadas. O vínculo original foi preservado sem acesso à prévia (CA4). Acesso das três contas ainda não demonstrado integralmente. |
+| Compartilhamento, relato da responsável | CSV visível em “Compartilhados comigo”. A prévia permaneceu inacessível após novo login. CA7 não atendido, com exceção aceita para o piloto. Consultar o original no Drive. |
+| Evidências reaproveitadas | Homologação de exportação de 14/12, conexão à base de 15/12, 20 testes locais de 16/12 e quatro testes de autorização de 17/12. Sem nova execução nesta consolidação. |
+
+Durante o piloto, registrar apenas o que ainda não foi demonstrado na HML conforme a [lista de acompanhamento](tasks.md#acompanhamento-do-beta). Não provocar falha de autorização nem repetir o compartilhamento já relatado. MP7 começa com o cadastro feito por Léo. MP6 só condiciona a migração de base existente.

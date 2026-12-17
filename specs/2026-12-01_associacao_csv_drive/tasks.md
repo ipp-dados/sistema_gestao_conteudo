@@ -15,15 +15,15 @@
 
 ### Pendências essenciais em 14/12/2026
 
-- [ ] **CA4** — Confirmar em HML o comportamento após perda de acesso por permissão e verificar na planilha se a referência `drive:<id>` permanece ao salvar outro campo do conteúdo.
+- [x] **CA4** — Preservação do vínculo na edição pela segunda conta relatada em 17/12 na HML.
 - [ ] **CA5 e recuperação do Drive** — Em uma sessão com falha de autorização, confirmar o download antes da reautenticação e conferir a recuperação da consulta após novo login. Reaproveitar os [resultados de 14/12](validation.md#retomada-de-14122026).
 - [ ] **Ambiente HML** — Confirmar o SHA efetivamente executado no Streamlit para vincular a homologação à revisão publicada.
 
 ## Entrega 2
 
-- [ ] **CA7, próxima ação** — Obter acesso administrativo aos Secrets da HML, ativar a segunda conta e testar um CSV fictício antes e depois do compartilhamento. Registrar se a segunda conta precisa de autorização adicional por arquivo. Reverter o acesso temporário após CA4 e CA7, conforme [validation.md](validation.md#acesso-temporário-e-revisão-implantada).
+- [ ] **CA7, pós-beta** — Concluir leitura dentro do app pela segunda conta. [Limitação aceita em 17/12](../2026-12-14_fluxo_multiprojeto/validation.md#parecer-final-do-beta).
 - [x] **CA6** — Registrar o plano técnico mínimo do Picker com `drive.file`.
-- [ ] **CA6** — Revisar a passagem do token ao componente, configurar o projeto Google Cloud da HML e implementar e homologar a seleção fora da lista inicial conforme o [plano](plan.md#entrega-2).
+- [ ] **CA6, pós-beta** — Revisar a passagem do token ao componente, configurar o projeto Google Cloud da HML e implementar e homologar a seleção fora da lista inicial conforme o [plano](plan.md#entrega-2).
 - [x] **CA8** — Implementar filtro de CSVs por projeto em Indicadores e validar agrupamento localmente.
 - [ ] **CA8** — Homologar o filtro em HML com dois projetos e um CSV associado a ambos. Completar as evidências dos critérios aprovados e a revisão de segurança.
 

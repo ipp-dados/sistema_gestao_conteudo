@@ -40,7 +40,7 @@ O primeiro bloco reutiliza as páginas e os formulários existentes com o contex
 - CA1–CA3 da associação Drive têm evidências aprovadas. Reusar cliente e cenários e repetir somente o que o novo contexto ou a migração afetar.
 - CA4 e CA5 têm evidência parcial em HML. Reusar testes e arquivos já conferidos. Completar a preservação do vínculo após perda de permissão e o download após falha de autorização. O novo aceite cobre ainda isolamento da exportação por contexto.
 - CA8 já tem filtro e testes direcionados. Reusar a apresentação e a cobertura de fontes compartilhadas, substituindo a descoberta de projetos pelos cadastros persistidos. A ausência do seletor na HML ainda requer confirmação da revisão executada.
-- CA7 continua dependendo da ativação da segunda conta e de um ensaio real de compartilhamento. O CA6 mantém seu plano de Picker com `drive.file`. Decisão de 17/12/2026. Google Picker (CA6) adiado para depois do beta. Usuários autorizados podem consultar e editar todos os projetos, respeitando as permissões individuais do Drive. A migração, o cadastro de projetos e o fluxo com fontes já acessíveis podem avançar em paralelo.
+- A segunda conta editou conteúdo, mas o compartilhamento não liberou a prévia. No piloto, consultar o arquivo original no Drive e preservar a referência. Retomar CA7 após o beta. O CA6 mantém seu plano de Picker com `drive.file`. Decisão de 17/12/2026. Google Picker (CA6) adiado para depois do beta. Usuários autorizados podem consultar e editar todos os projetos, respeitando as permissões individuais do Drive. A migração, o cadastro de projetos e o fluxo com fontes já acessíveis podem avançar em paralelo.
 
 ## Importação em lote em 16/12/2026
 
