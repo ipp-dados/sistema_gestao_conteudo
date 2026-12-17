@@ -5,7 +5,8 @@
 - [x] Registrar os requisitos de 14/12 e mapear o código atual.
 - [x] Preparar proposta de modelo, migração, roteiro beta e critérios de validação.
 - [x] Aprovar a especificação e o plano como base incremental, com os formatos atuais, Google Sheets e Picker no CA6.
-- [ ] Decidir a política definitiva de acesso entre projetos antes da liberação beta.
+- [x] Decisão de 17/12/2026. Usuários autorizados podem consultar e editar todos os projetos, respeitando as permissões individuais do Drive.
+- [x] Google Picker (CA6) adiado para depois do beta.
 - [x] Criar a branch da especificação e incorporar a base da associação Drive.
 
 ## Implementação após aprovação
@@ -21,8 +22,8 @@
 - [x] Aplicar o contexto às páginas existentes de cadastro, consulta, edição, importação JSON, revisão e exportação.
 - [x] Simular submissão antiga na troca de planilha e edição com fonte Drive indisponível em 16/12 (MP3 e CA4).
 - [x] Validar localmente a troca de planilha com confirmação aberta e a retomada do JSON após falha parcial em 16/12.
-- [ ] Validar em HML a troca de contexto em formulários e a importação por JSON, incluindo interrupção e retomada.
-- [ ] Reusar a integração Drive. Completar CA4, CA5 e CA7, integrar CA6 conforme escopo aprovado e revalidar CA8 com o catálogo persistido.
+- [ ] Validar em HML a troca de contexto em formulários e a importação por JSON, reaproveitando o ensaio local de interrupção e retomada.
+- [ ] Reusar a integração Drive. Completar CA4, CA5 e CA7 e revalidar CA8 com o catálogo persistido.
 - [ ] Executar os testes planejados, revisar segurança, atualizar a documentação de uso e conduzir a homologação e o piloto com Léo.
 
 ## Continuidade em 15/12/2026 no IPP
@@ -34,7 +35,7 @@
 
 ## Próxima rodada em HML
 
-1. Completar a [rodada integrada](validation.md#parecer-de-16122026) com login Google e registrar as decisões da equipe.
+1. Completar a [rodada integrada](validation.md#liberação-do-beta-em-17122026) com login Google e registrar os resultados.
 2. Reservar MP7 para Léo. Manter o ensaio de retorno e reconciliação de MP6 separado da rodada na base nova.
 
 ## Reconexão ao Drive em 16/12
@@ -55,3 +56,9 @@
 - [x] Ajustar navegação, formulários, importação, revisão e exportação nas duas interfaces.
 - [x] Validar regressões relacionadas e publicar a branch de trabalho e a HML.
 - [ ] Conferir o resultado visual na HML e reservar MP7 ao Léo.
+
+## Autorização antes do beta em 17/12/2026
+
+- [x] AC1–AC3. Aplicar a emenda 4.3, atualizar o modelo e o guia, revisar segurança e validar localmente.
+- [ ] Confirmar que a lista completa está salva na HML antes de publicar.
+- [ ] Publicar o app na HML e conferir as contas existentes na etapa 1 da rodada integrada. Retirar a chave temporária após a conferência.

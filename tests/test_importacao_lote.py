@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from re import subn
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
@@ -19,6 +18,7 @@ class TesteLote(TestCase):
     def setUp(self):
         pasta = self.enterContext(TemporaryDirectory())
         self.enterContext(patch.object(st, "secrets", {
+            "acesso": {"usuarios_autorizados": ["teste@example.com"]},
             "dev": {"armazenamento": "csv", "arquivo_csv": str(Path(pasta) / "teste.csv")},
             "multiprojeto": {"habilitado": True},
         }))
@@ -50,12 +50,8 @@ class TesteLote(TestCase):
         usuario = Mock(is_logged_in=True, tokens={"access": "ficticio"})
         usuario.get.return_value = "teste@example.com"
         self.enterContext(patch.object(st, "user", usuario))
-        codigo, n = subn(r"(?ms)^USUARIOS_AUTORIZADOS = \{.*?^\}",
-                         'USUARIOS_AUTORIZADOS = {"teste@example.com"}',
-                         (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8"))
-        self.assertEqual(n, 1)
         self.enterContext(patch("conexao_drive.listar_csvs_drive", return_value={"drive:teste": "Indicadores.csv"}))
-        app = AppTest.from_string(codigo, default_timeout=15).run()
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=15).run()
         app.sidebar.selectbox(key="projeto_contexto").select(self.projeto).run()
         app.sidebar.selectbox(key="planilha_contexto").select(self.identificador).run()
         app.sidebar.radio[0].set_value("Importação de conteúdos").run()

@@ -2,7 +2,6 @@ import csv
 import json
 from io import BytesIO
 from pathlib import Path
-from re import subn
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
@@ -31,6 +30,7 @@ class TesteMultiprojeto(TestCase):
     def setUp(self):
         pasta = self.enterContext(TemporaryDirectory())
         self.enterContext(patch.object(st, "secrets", {
+            "acesso": {"usuarios_autorizados": ["beta@example.com"]},
             "dev": {"armazenamento": "csv", "arquivo_csv": str(Path(pasta) / "conteudos.csv")},
             "multiprojeto": {"habilitado": True},
         }))
@@ -74,15 +74,9 @@ class TesteMultiprojeto(TestCase):
         usuario = Mock(is_logged_in=True)
         usuario.get.return_value = "beta@example.com"
         self.enterContext(patch.object(st, "user", usuario))
-        codigo, quantidade = subn(
-            r"(?ms)^USUARIOS_AUTORIZADOS = \{.*?^\}",
-            'USUARIOS_AUTORIZADOS = {"beta@example.com"}',
-            DEMO.with_name("app.py").read_text(encoding="utf-8"),
-        )
-        self.assertEqual(quantidade, 1)
         for nome in ("Mobilidade", "Habitação"):
             cadastrar_projeto(nome)
-        for app in (AppTest.from_string(codigo), AppTest.from_file(str(DEMO))):
+        for app in (AppTest.from_file(str(DEMO.with_name("app.py"))), AppTest.from_file(str(DEMO))):
             app.run(timeout=15)
             self.assertFalse(app.exception)
             self.assertEqual(app.title[0].value, "Sistema de Gestão de Conteúdo")
@@ -163,13 +157,7 @@ class TesteMultiprojeto(TestCase):
         envio = self.enterContext(patch(
             "conexao_drive.enviar_csv_drive", return_value="https://drive.google.com/open?id=teste"
         ))
-        codigo, substituicoes = subn(
-            r"(?ms)^USUARIOS_AUTORIZADOS = \{.*?^\}",
-            'USUARIOS_AUTORIZADOS = {"beta@example.com"}',
-            DEMO.with_name("app.py").read_text(encoding="utf-8"),
-        )
-        self.assertEqual(substituicoes, 1)
-        app = AppTest.from_string(codigo, default_timeout=15).run()
+        app = AppTest.from_file(str(DEMO.with_name("app.py")), default_timeout=15).run()
         app.sidebar.selectbox(key="projeto_contexto").select(identificador).run()
         app.sidebar.selectbox(key="planilha_contexto").select(planilha_a[COLUNA_PLANILHA]).run()
         app.radio[0].set_value("Exportação de conteúdos").run()
@@ -336,11 +324,7 @@ class TesteMultiprojeto(TestCase):
         self.enterContext(patch.object(st, "user", usuario))
         ler = self.enterContext(patch("conexao_drive.ler_csv_drive",
             return_value=("indicadores.csv", pd.DataFrame({"valor": [42]}))))
-        codigo, n = subn(r"(?ms)^USUARIOS_AUTORIZADOS = \{.*?^\}",
-                         'USUARIOS_AUTORIZADOS = {"beta@example.com"}',
-                         DEMO.with_name("app.py").read_text(encoding="utf-8"))
-        self.assertEqual(n, 1)
-        app = AppTest.from_string(codigo, default_timeout=15).run()
+        app = AppTest.from_file(str(DEMO.with_name("app.py")), default_timeout=15).run()
         app.sidebar.selectbox(key="projeto_contexto").select(projeto).run()
         app.sidebar.selectbox(key="planilha_contexto").select(planilha[COLUNA_PLANILHA]).run()
         for erro, texto, reconectar in (
@@ -379,11 +363,7 @@ class TesteMultiprojeto(TestCase):
         self.enterContext(patch.object(st, "user", usuario))
         ler = self.enterContext(patch("conexao_drive.ler_csv_drive",
             return_value=("indicadores.csv", pd.DataFrame({"valor": [42]}))))
-        codigo, n = subn(r"(?ms)^USUARIOS_AUTORIZADOS = \{.*?^\}",
-                         'USUARIOS_AUTORIZADOS = {"beta@example.com"}',
-                         DEMO.with_name("app.py").read_text(encoding="utf-8"))
-        self.assertEqual(n, 1)
-        app = AppTest.from_string(codigo, default_timeout=15).run()
+        app = AppTest.from_file(str(DEMO.with_name("app.py")), default_timeout=15).run()
         app.sidebar.selectbox(key="projeto_contexto").select(projeto).run()
         app.sidebar.selectbox(key="planilha_contexto").select(a).run()
         app.radio[0].set_value("Revisões").run()

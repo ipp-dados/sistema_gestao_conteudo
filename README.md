@@ -410,7 +410,7 @@ O passo a passo completo, incluindo a criação do projeto no Google Cloud e a o
 | Login | `[dev] bypass_login = true` | Cliente OAuth **Aplicativo da Web** → seção `[auth.google]` |
 | Planilha | `[dev] armazenamento = "csv"` (CSV local em `dados_locais/`) | `credentials.json` (cliente **App para computador**) **ou** conta de serviço → seção `[gcp_service_account]` |
 
-3. Confirmar que o e-mail de login está em `USUARIOS_AUTORIZADOS`, em `app.py`.
+3. Confirmar que o e-mail de login está em `[acesso].usuarios_autorizados`.
 
 No Streamlit Community Cloud, a configuração é feita na área **Secrets** da aplicação, com a conta de serviço e o cliente **Aplicativo da Web**. A seção `[dev]` nunca deve ser usada no Cloud, porque desativa o login.
 

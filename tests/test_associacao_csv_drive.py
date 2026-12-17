@@ -1,5 +1,4 @@
 from pathlib import Path
-from re import subn
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
@@ -122,7 +121,7 @@ class TesteInterfaceCSVDrive(TestCase):
         self.usuario = Mock(is_logged_in=True, tokens={"access": "ficticio"})
         self.usuario.get.return_value = EMAIL
         self.simular("streamlit.user", new=self.usuario)
-        self.simular("streamlit.secrets", new={})
+        self.simular("streamlit.secrets", new={"acesso": {"usuarios_autorizados": [EMAIL]}})
         self.registros = self.simular("repositorio_sheets.listar_conteudos",
                                      return_value=[REGISTRO.copy()])
         self.cadastrar = self.simular("repositorio_sheets.cadastrar_conteudo")
@@ -136,12 +135,7 @@ class TesteInterfaceCSVDrive(TestCase):
                                       return_value=pd.DataFrame({"local": [1]}))
 
     def abrir(self, pagina):
-        codigo, substituicoes = subn(
-            r"(?ms)^USUARIOS_AUTORIZADOS = \{.*?^\}",
-            f"USUARIOS_AUTORIZADOS = {{{EMAIL!r}}}", APP.read_text(encoding="utf-8"),
-        )
-        self.assertEqual(substituicoes, 1)
-        app = AppTest.from_string(codigo, default_timeout=15).run()
+        app = AppTest.from_file(str(APP), default_timeout=15).run()
         app.radio[0].set_value(pagina).run()
         self.assertFalse(app.exception)
         return app

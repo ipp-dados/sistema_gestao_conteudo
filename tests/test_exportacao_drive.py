@@ -1,5 +1,4 @@
 from pathlib import Path
-from re import subn
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, patch
@@ -29,6 +28,7 @@ class TesteExportacaoDrive(TestCase):
         )
         self.aplicar_patch(patch.object(st, "user", self.usuario))
         self.secrets = self.aplicar_patch(patch.object(st, "secrets", {}))
+        self.secrets["acesso"] = {"usuarios_autorizados": [EMAIL_AUTORIZADO]}
         self.download = self.aplicar_patch(patch.object(st, "download_button", wraps=st.download_button))
         api = self.aplicar_patch(patch("conexao_drive.build"))
         self.criar = api.return_value.files.return_value.create
@@ -36,13 +36,7 @@ class TesteExportacaoDrive(TestCase):
         self.executar.return_value = {"id": "arquivo-de-teste", "webViewLink": LINK}
 
     def iniciar_app(self):
-        codigo, substituicoes = subn(
-            r"(?ms)^USUARIOS_AUTORIZADOS = \{.*?^\}",
-            f"USUARIOS_AUTORIZADOS = {{{EMAIL_AUTORIZADO!r}}}",
-            APP.read_text(encoding="utf-8"),
-        )
-        self.assertEqual(substituicoes, 1)
-        return AppTest.from_string(codigo, default_timeout=15).run()
+        return AppTest.from_file(str(APP), default_timeout=15).run()
 
     def abrir_exportacao(self):
         app = self.iniciar_app()
@@ -152,6 +146,52 @@ class TesteExportacaoDrive(TestCase):
                     any(botao.label == "Reconectar ao Drive" for botao in app.sidebar.button),
                     isinstance(erro, RefreshError),
                 )
+
+    def test_acesso_lista_invalida_ou_ausente(self):
+        self.secrets["hml"] = {"email_temporario": EMAIL_AUTORIZADO}
+        for acesso in (None, "texto", {}, *(
+            {"usuarios_autorizados": valor} for valor in (
+                [], EMAIL_AUTORIZADO, [EMAIL_AUTORIZADO, 1],
+                [EMAIL_AUTORIZADO, "  "], [EMAIL_AUTORIZADO, "a@@example.com"],
+                [EMAIL_AUTORIZADO, "a@-example.com"],
+            )
+        )):
+            with self.subTest(acesso=acesso):
+                if acesso is None:
+                    self.secrets.pop("acesso")
+                else:
+                    self.secrets["acesso"] = acesso
+                app = self.iniciar_app()
+                self.assertFalse(app.exception)
+                self.assertIn("não está autorizada", app.error[0].value)
+                self.assertFalse(app.radio)
+        self.registros.assert_not_called()
+        self.criar.assert_not_called()
+
+    def test_acesso_normalizacao_e_remocao(self):
+        self.usuario.get.return_value = "  Editor@EXAMPLE.com "
+        self.secrets["acesso"]["usuarios_autorizados"].append(" EDITOR@example.com ")
+        app = self.iniciar_app()
+        self.assertFalse(app.exception)
+        self.assertTrue(app.radio)
+        self.registros.reset_mock()
+        self.secrets["acesso"]["usuarios_autorizados"].pop()
+        app.run()
+        self.assertIn("não está autorizada", app.error[0].value)
+        self.registros.assert_not_called()
+
+    def test_acesso_sem_identidade_e_bypass_fora_da_lista(self):
+        self.usuario.get.return_value = None
+        self.assertTrue(self.iniciar_app().error)
+        self.secrets["dev"] = {"bypass_login": True, "email": "fora@example.com"}
+        self.assertTrue(self.iniciar_app().error)
+        self.registros.assert_not_called()
+
+    def test_acesso_exige_login_google(self):
+        self.usuario.is_logged_in = False
+        app = self.iniciar_app()
+        self.assertEqual(app.button[0].label, "Entrar com Google")
+        self.registros.assert_not_called()
 
     def teste_usuario_nao_autorizado(self):
         self.usuario.get.return_value = "fora-da-lista@example.com"

@@ -40,7 +40,7 @@ O primeiro bloco reutiliza as páginas e os formulários existentes com o contex
 - CA1–CA3 da associação Drive têm evidências aprovadas. Reusar cliente e cenários e repetir somente o que o novo contexto ou a migração afetar.
 - CA4 e CA5 têm evidência parcial em HML. Reusar testes e arquivos já conferidos. Completar a preservação do vínculo após perda de permissão e o download após falha de autorização. O novo aceite cobre ainda isolamento da exportação por contexto.
 - CA8 já tem filtro e testes direcionados. Reusar a apresentação e a cobertura de fontes compartilhadas, substituindo a descoberta de projetos pelos cadastros persistidos. A ausência do seletor na HML ainda requer confirmação da revisão executada.
-- CA7 continua dependendo da ativação da segunda conta e de um ensaio real de compartilhamento. O CA6 mantém seu plano de Picker com `drive.file`. Adiar a integração se a equipe aprovar uma redução explícita de escopo para o beta. Caso contrário, reaproveitar o plano existente e integrá-lo ao cadastro de indicadores. A migração, o cadastro de projetos e o fluxo com fontes já acessíveis podem avançar em paralelo.
+- CA7 continua dependendo da ativação da segunda conta e de um ensaio real de compartilhamento. O CA6 mantém seu plano de Picker com `drive.file`. Decisão de 17/12/2026. Google Picker (CA6) adiado para depois do beta. Usuários autorizados podem consultar e editar todos os projetos, respeitando as permissões individuais do Drive. A migração, o cadastro de projetos e o fluxo com fontes já acessíveis podem avançar em paralelo.
 
 ## Importação em lote em 16/12/2026
 
@@ -49,3 +49,7 @@ Reutilizar o esquema e as funções de importador_json, o catálogo e a gravaç�
 ## Usabilidade do beta de 17/12/2026
 
 Reutilizar contexto_projeto e os módulos de tela, mantendo contratos de dados e autenticação. Compartilhar rótulos e montagem da exportação entre app e demo. Associar confirmação ao CSV e ao destino. Usar controles nativos e mensagens em português, sem manipular o DOM. Testar caminhos alterados em AppTest com CSV temporário e Drive simulado. Publicar a branch de trabalho em origin e somente arquivos de execução na HML a partir de 42ab54b. Reverter o incremento da HML se necessário.
+
+## Autorização aprovada em 17/12/2026
+
+Aplicar a emenda 4.3 em app.py antes do acesso a dados. Validar a lista completa em cada execução, sem cache ou divulgação da configuração. Usar Secrets simulados nos testes. Preservar login, Drive e demo sem login. Publicar somente após confirmação da lista completa na HML, mantendo a chave anterior até validar os acessos. Em bloqueio, corrigir a lista ou reverter o incremento da HML para 78713a4 com a configuração anterior.

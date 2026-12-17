@@ -34,7 +34,7 @@ All work follows the spec-driven workflow in `specs/README.md`. Read `specs/cons
 
 Everything goes in `.streamlit/secrets.toml` (gitignored; the template is `.streamlit/secrets.toml.example`; the full guide is `SETUP_LOCAL.md`):
 
-- `[dev] bypass_login = true` + `email`: skips `st.login`. The email must still be in `USUARIOS_AUTORIZADOS` in `app.py`.
+- `[dev] bypass_login = true` + `email`: skips `st.login`. The email must still be in `[acesso].usuarios_autorizados`.
 - `[dev] armazenamento = "csv"` (+ optional `arquivo_csv`, default `dados_locais/conteudos.csv`): stores data in a local CSV instead of Sheets.
 - `[auth]` / `[auth.google]`: `st.login` needs a **Web application** OAuth client with redirect `http://localhost:8501/oauth2callback`. `expose_tokens = "access"` and the `drive.file` scope are for the Google Drive integration in progress.
 - Sheets credentials, checked in this order in `conexao_sheets.obter_credenciais()`: a `[gcp_service_account]` block in secrets (used on Cloud), otherwise `credentials.json` (a **Desktop app** OAuth client) plus `token.json`, which is created by a browser flow on the first run. Leaving a placeholder `[gcp_service_account]` in secrets breaks the fallback.

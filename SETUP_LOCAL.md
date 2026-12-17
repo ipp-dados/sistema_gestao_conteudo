@@ -18,7 +18,7 @@ Para testar só a interface, não é preciso configurar nada no Google (veja o [
 
 | Arquivo | Versionado? | Finalidade |
 |---|---|---|
-| `.streamlit/secrets.toml` | Não (`.gitignore`) | Configuração principal: `[dev]`, `[auth]`, `[auth.google]`, `[gcp_service_account]` |
+| `.streamlit/secrets.toml` | Não (`.gitignore`) | Configuração principal: `[acesso]`, `[dev]`, `[auth]`, `[auth.google]`, `[gcp_service_account]` |
 | `.streamlit/secrets.toml.example` | Sim | Modelo do arquivo acima |
 | `credentials.json` | Não (`.gitignore`) | Cliente OAuth "App para computador", usado para acessar a planilha |
 | `credentials.json.example` | Sim | Modelo do arquivo acima |
@@ -68,7 +68,7 @@ Para rodar a interface sem nenhuma credencial do Google, deixe a seção `[dev]`
 ```toml
 [dev]
 bypass_login = true
-email = "seu-email@gmail.com"        # precisa estar em USUARIOS_AUTORIZADOS (app.py)
+email = "editor@example.com"        # precisa estar em [acesso].usuarios_autorizados
 armazenamento = "csv"
 arquivo_csv = "dados_locais/conteudos.csv"
 ```
@@ -164,7 +164,7 @@ Este cliente é usado pela tela "Entrar com Google" (`st.login`). É um cliente 
    ```
 
 5. Remova `bypass_login` da seção `[dev]` (ou remova a seção inteira).
-6. Confirme que o seu e-mail está em `USUARIOS_AUTORIZADOS`, em `app.py`.
+6. Confirme que o seu e-mail está em `[acesso].usuarios_autorizados`.
 
 Se você baixou o JSON do cliente web, este comando imprime os campos já no formato do `secrets.toml`:
 
@@ -215,7 +215,7 @@ Abra http://localhost:8501. Alterações no `secrets.toml` passam a valer quando
 | Erro ao clicar em "Entrar com Google" | `[auth]` ausente ou incompleto, ou URI de redirecionamento não cadastrado no cliente **Aplicativo da Web** |
 | `redirect_uri_mismatch` | O `redirect_uri` do `secrets.toml` não é idêntico ao cadastrado no Google Cloud |
 | "Acesso bloqueado" / `access_denied` | Seu e-mail não está em **Usuários de teste** (passo 3.3) |
-| "Sua conta Google não está autorizada" | E-mail fora de `USUARIOS_AUTORIZADOS` (`app.py`) |
+| "Sua conta Google não está autorizada" | E-mail fora de `[acesso].usuarios_autorizados` |
 | `No such file or directory: ...credentials.json` | Não há `[gcp_service_account]` no `secrets.toml` nem `credentials.json` na raiz |
 | Erro de chave privada / `invalid_grant` com conta de serviço | A seção `[gcp_service_account]` tem valores fictícios ou está incompleta. Preencha-a ou remova-a |
 | `SpreadsheetNotFound` / `PERMISSION_DENIED` | A conta usada não tem acesso à planilha (passo 4) |
@@ -229,3 +229,16 @@ Abra http://localhost:8501. Alterações no `secrets.toml` passam a valer quando
 - Nunca versione `secrets.toml`, `credentials.json`, `token.json` nem chaves JSON de contas de serviço. Eles já estão no `.gitignore`.
 - Não envie credenciais por e-mail ou chat aberto. Prefira um gerenciador de senhas ou canal seguro da equipe.
 - Nunca adicione a seção `[dev]` aos Secrets do Streamlit Cloud.
+
+## Administração de usuários
+
+No arquivo local ou em Settings → Secrets do aplicativo correto, mantenha uma única seção como esta, substituindo os exemplos.
+
+```toml
+[acesso]
+usuarios_autorizados = ["editor@example.com", "revisor@example.com"]
+```
+
+Para incluir um usuário, acrescente o e-mail da conta Google entre aspas. Para remover, exclua todas as ocorrências do endereço. Salve, aguarde o recarregamento e confira o acesso em nova execução. Espaços externos e diferenças de caixa são ignorados. Lista ausente, vazia ou com qualquer item inválido bloqueia todos, inclusive no bypass local. A autorização vale para todos os projetos e não concede permissões no Drive.
+
+Antes de publicar na HML, inclua todas as contas atuais, inclusive a temporária se ativa. Preserve a chave antiga até validar os acessos após a publicação. Depois remova apenas `[hml].email_temporario`. Nunca copie `[dev]` para o Cloud.

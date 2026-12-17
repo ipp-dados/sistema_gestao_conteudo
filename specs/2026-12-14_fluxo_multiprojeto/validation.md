@@ -27,7 +27,7 @@ Em 14/12/2026, na revisão que acompanha este registro, **32 testes passaram** e
 1. Usar uma implantação HML autorizada apontando para uma planilha isolada. Preparar abas e cabeçalhos conforme [SETUP_LOCAL.md](../../SETUP_LOCAL.md) e habilitar o modo multiprojeto somente nesse ambiente. Registrar a revisão em execução.
 2. Em cópia fictícia, inventariar A:I e aprovar o mapa por chave composta. Acrescentar J, registrar os vínculos e comparar contagens e valores antes e depois. Ensaiar a restauração da cópia e reconciliar por chave qualquer escrita posterior à virada.
 3. Com login Google, criar dois projetos fictícios e cadastrar duas planilhas no primeiro e uma no segundo. Cadastrar um conteúdo manualmente, importar outro com confirmação, revisar, aprovar e exportar somente o contexto ativo. Comparar download e envio e verificar que trocas de contexto limpam edição e importação anteriores.
-4. Reservar o projeto Fundação João Pinheiro — Déficit Habitacional para criação pelo Léo durante o beta. A política definitiva de acesso entre projetos continua pendente antes da liberação.
+4. Reservar o projeto Fundação João Pinheiro — Déficit Habitacional para criação pelo Léo durante o beta. Política aprovada em 17/12.
 
 ## Validação visual de 14/12/2026
 
@@ -128,3 +128,26 @@ Na primeira execução, 14 de 16 passaram. As duas revisões passaram isoladamen
 Limitação de tradução nos controles internos do Streamlit, incluindo upload, mensagens automáticas e barra de ferramentas das tabelas. Usados rótulos e orientações em português, sem manipulação do DOM. AppTest não verifica cortes em tamanhos reais de tela. Falta conferir larguras, idioma nativo e fluxo completo na HML com conta autorizada. MP7 é exclusivo do Léo.
 
 Publicação confirmada por git ls-remote em upstream/deploy/hml-google-drive, 78713a4 filho direto de 42ab54b. Seis arquivos de execução, com regra de acesso própria da HML mantida. O commit da branch spec/2026-12-14_fluxo_multiprojeto que inclui este registro consolida as alterações anteriores de Revisões, Drive e importação, além das telas do beta. O SHA ativo no processo Streamlit continua sem confirmação.
+
+## Liberação do beta em 17/12/2026
+
+As [decisões aprovadas](spec.md#histórico-de-decisões) resolvem as duas questões de escopo de 16/12. Git confirmado em a35f9af na spec e 78713a4 na branch HML. SHA do processo ainda desconhecido.
+
+Reaproveitar CA1–CA3, [exportação e referências de 14/12](../2026-12-01_associacao_csv_drive/validation.md#ca5-em-14122026), conexão à base isolada de 15/12 e testes locais de 16/12, inclusive retomada sem duplicação. Sem nova comparação de bytes ou falha induzida no lote.
+
+Rodada pendente na HML com dados fictícios e um editor por vez. Registrar data, papel da conta, contexto, revisão se comprovada e resultado. Conferir idioma e cortes durante o percurso.
+
+1. [ ] Verificar implantação no Cloud, telas atualizadas e disponibilidade de duas contas Google autorizadas.
+2. [ ] Criar projetos A e B, recarregar e cadastrar duas planilhas em A e uma em B. Conferir filtro e limpeza da seleção na troca. Associar um CSV aos dois projetos e conferir o filtro de Indicadores (MP1, MP2, CA8).
+3. [ ] Cadastrar conteúdo manual. Trocar de contexto com edição aberta e depois com confirmação JSON aberta, sem gravação indevida. Usar o modelo baixado e confirmar apenas os itens escolhidos no destino correto (MP3, MP4).
+4. [ ] Na segunda conta, consultar e editar nos dois projetos. Sem acesso ao CSV, conferir aviso, salvar outro campo e verificar o vínculo intacto no Sheets. Compartilhar o CSV fictício e confirmar leitura. Se faltar autorização por arquivo, manter CA7 pendente (CA4, CA7).
+5. [ ] Abrir revisão pela busca, editar e aprovar. Selecionar parte dos aprovados e conferir que a prévia exclui os demais e os de outro contexto (MP3, MP5).
+6. [ ] Na falha de autorização do Drive, baixar a seleção antes de reconectar. Reentrar com a mesma conta, conferir leitura, confirmar envio da seleção e abrir o link (CA5, MP5). Sem falha observada, manter a recuperação pendente.
+
+MP6 fica para a migração de base existente. Reservar MP7 e o cadastro da Fundação João Pinheiro — Déficit Habitacional ao Léo.
+
+## Autorização em 17/12/2026
+
+AC1–AC3. Windows, .venv Python 3.12.10, árvore sobre a35f9af. AppTest com usuário, Secrets, repositório e Drive simulados. Quatro testes test_acesso_ em test_exportacao_drive.py passaram após corrigir o quantificador do domínio que rejeitava endereço válido na primeira execução. Cobertura de login obrigatório, normalização, remoção na execução seguinte, identidade ausente, bypass fora da lista, configuração ausente, vazia, malformada ou mista e rejeição da antiga exceção.
+
+Revisão de segurança local. A lista inteira é validada antes do acesso aos dados, sem cache, credenciais no modelo ou divulgação da lista. Login Google e permissões do Drive preservados. A única diferença de execução em relação a 78713a4 está na autorização de app.py. AC3 na HML aguarda confirmação da configuração completa, publicação e verificação das contas na etapa 1. Produção fora do escopo.

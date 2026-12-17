@@ -33,10 +33,18 @@ Permitir que um usuário autenticado organize e execute o fluxo editorial comple
 
 - Manter CSV via Drive, cadastro manual, importação JSON e as opções CSV locais existentes. Manter Google Sheets como armazenamento. A leitura direta de Google Sheets nativo permanece fora desta etapa.
 - Preservar os vínculos históricos. Casos vazios, múltiplos ou indisponíveis que não tenham destino inequívoco exigem tratamento explícito antes da virada.
-- Manter provisoriamente a autorização no nível do aplicativo e respeitar as permissões individuais do Drive. A política definitiva de acesso entre projetos precisa de decisão antes da liberação beta.
-- Manter o Picker no CA6. O cadastro multiprojeto com fontes já disponíveis pode avançar em paralelo.
+- Usuários autorizados podem consultar e editar todos os projetos, respeitando as permissões individuais do Drive.
+- Google Picker (CA6) adiado para depois do beta.
 
 ## Histórico de decisões
+
+Em 17/12/2026, a responsável aprovou a emenda 4.3 e a substituição da lista fixa e da exceção temporária da HML antes do beta.
+
+- AC1. Exigir login Google e comparar e-mails sem espaços externos e sem distinção de caixa. Manter as permissões individuais do Drive.
+- AC2. Negar acesso antes de consultar dados se faltar identidade, se a conta estiver fora da lista ou se a lista estiver ausente, vazia ou contiver qualquer entrada inválida. Aplicar também ao bypass local.
+- AC3. Permitir inclusão e remoção em Secrets sem editar código. Migrar todas as contas antes da publicação, sem exceção temporária no novo app.
+
+Decisões aprovadas pela responsável em 17/12/2026. Usuários autorizados podem consultar e editar todos os projetos, respeitando as permissões individuais do Drive. Google Picker (CA6) adiado para depois do beta. CA7 permanece no escopo.
 
 Em 16/12/2026, por solicitação da responsável durante a HML, detalhar MP3 na página Revisões. Contar os três status no contexto ativo, pesquisar e selecionar individualmente itens em revisão, consultar o CSV e editar título, descrição e texto analítico. Salvar em revisão, aprovar ou devolver a rascunho com proteção contra edição concorrente. Sem campo de observações no esquema atual, oferecer anotações apenas na sessão, com aviso explícito. Preservar MP5.
 

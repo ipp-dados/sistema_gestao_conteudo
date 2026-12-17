@@ -25,7 +25,7 @@ Regras que toda especificação, todo plano e todo código devem respeitar. Um p
 
 1. Nunca versionar `secrets.toml`, `credentials.json`, `token.json`, chaves de conta de serviço ou qualquer outra credencial. Apenas os modelos `*.example`, com valores fictícios, vão para o repositório.
 2. A seção `[dev]` do `secrets.toml` (login ignorado, armazenamento CSV) é exclusiva do ambiente local e nunca é configurada no Streamlit Cloud.
-3. O acesso ao sistema exige login Google, e o e-mail precisa estar em `USUARIOS_AUTORIZADOS` (`app.py`).
+3. O acesso ao sistema exige login Google, e o e-mail precisa estar na lista válida `[acesso].usuarios_autorizados` dos Secrets do ambiente.
 4. Credenciais são compartilhadas apenas por canais seguros da equipe, nunca por e-mail ou chat aberto.
 5. Mudanças em login, credenciais, permissões ou dados pessoais passam por revisão de segurança antes do merge.
 
@@ -70,3 +70,4 @@ Regras que toda especificação, todo plano e todo código devem respeitar. Um p
 |---|---|---|---|---|
 | 2026-11-24 | 9.1–9.3 | Inclusão da seção "Agentes de IA" | Evitar suposições dos agentes e reduzir interrupções | leoaucar |
 | 2026-11-24 | 2.1 | Exceção para correções pequenas em branches `fix/` | Evitar especificações para correções pontuais | leoaucar |
+| 2026-12-17 | 4.3 | Transferir lista de autorização para Secrets e negar acesso em caso de configuração ausente ou inválida | Administrar usuários por ambiente sem editar código | Responsável pelo beta |
